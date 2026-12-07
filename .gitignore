@@ -1,0 +1,18 @@
+# MATLAB autosave / build artefacts
+*.asv
+*.m~
+*.autosave
+slprj/
+codegen/
+# OS and editor noise
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+# logs and temporary files
+diary*
+*.tmp
+# build output (Phase 5, not started)
+node_modules/
+dist/

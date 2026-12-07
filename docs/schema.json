@@ -1,0 +1,389 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gharsafe.local/schema/results-2.1.json",
+  "title": "GharSafe results export",
+  "description": "Contract v2.1. Every number in this document is produced by MATLAB. The web app only reads it and never recomputes a numerical method. Structural rules that JSON Schema cannot express (equal series lengths, no NaN tokens, time points inside [t0,t1]) are enforced by matlab/tests/validateExport.m in a later step.",
+  "$comment": "Step 0 artefact of Phase 3. Scenario runners and exportResults.m land in later steps; this file is the spec they must satisfy.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["meta", "scenarios"],
+  "properties": {
+    "meta": { "$ref": "#/$defs/meta" },
+    "scenarios": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["water", "medication", "co", "oil"],
+      "properties": {
+        "water": { "$ref": "#/$defs/waterScenario" },
+        "medication": { "$ref": "#/$defs/medicationScenario" },
+        "co": { "$ref": "#/$defs/integrationScenario" },
+        "oil": { "$ref": "#/$defs/integrationScenario" }
+      }
+    }
+  },
+  "$defs": {
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project", "schemaVersion", "generatedBy", "generatedAt", "matlabVersion", "simulated", "disclaimer"],
+      "properties": {
+        "project": { "const": "GharSafe" },
+        "schemaVersion": { "const": "2.1" },
+        "generatedBy": { "const": "exportResults.m" },
+        "generatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Actual MATLAB execution timestamp from datetime('now'). Never a literal in source code."
+        },
+        "matlabVersion": { "type": "string", "minLength": 1 },
+        "simulated": { "const": true },
+        "disclaimer": { "type": "string", "minLength": 1 }
+      }
+    },
+    "nullableNumber": { "type": ["number", "null"] },
+    "numberArray": { "type": "array", "items": { "type": "number" } },
+    "stringArray": { "type": "array", "items": { "type": "string" } },
+    "scenarioStatus": { "enum": ["actual", "sample", "unavailable"] },
+    "riskDirection": { "enum": ["below", "above"] },
+    "initialState": { "enum": ["unsafe", "at_threshold", "safe"] },
+    "rootStatus": {
+      "enum": ["found", "no_crossing", "bad_bracket", "derivative_zero", "max_iter", "non_finite", "diverged"]
+    },
+    "firstRiskStatus": { "enum": ["initial", "found", "event_crossing", "no_crossing"] },
+    "riskSource": { "enum": ["initial", "continuous", "event", "none"] },
+    "crossingDirection": {
+      "type": ["string", "null"],
+      "enum": ["up", "down", null]
+    },
+    "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "time"],
+      "properties": {
+        "state": { "type": "string", "minLength": 1 },
+        "time": { "type": "string", "minLength": 1 }
+      }
+    },
+    "series": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["t", "exact"],
+      "properties": {
+        "t": { "$ref": "#/$defs/numberArray" },
+        "exact": { "$ref": "#/$defs/numberArray" },
+        "euler": { "$ref": "#/$defs/numberArray" },
+        "heun": { "$ref": "#/$defs/numberArray" },
+        "rk4": { "$ref": "#/$defs/numberArray" }
+      }
+    },
+    "grid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hRequested", "hEffective", "steps"],
+      "properties": {
+        "hRequested": { "type": "number", "exclusiveMinimum": 0 },
+        "hEffective": { "type": "number", "exclusiveMinimum": 0 },
+        "steps": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "errorSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxAbsErr", "maxRelErr", "rmsErr", "finalAbsErr", "zeroRefCount", "nPoints"],
+      "properties": {
+        "maxAbsErr": { "$ref": "#/$defs/nullableNumber" },
+        "maxRelErr": { "$ref": "#/$defs/nullableNumber" },
+        "rmsErr": { "$ref": "#/$defs/nullableNumber" },
+        "finalAbsErr": { "$ref": "#/$defs/nullableNumber" },
+        "zeroRefCount": { "type": "integer", "minimum": 0 },
+        "nPoints": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "odeErrors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["euler", "heun", "rk4"],
+      "properties": {
+        "euler": { "$ref": "#/$defs/errorSummary" },
+        "heun": { "$ref": "#/$defs/errorSummary" },
+        "rk4": { "$ref": "#/$defs/errorSummary" }
+      }
+    },
+    "integrationErrors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trapezoidal", "simpson"],
+      "properties": {
+        "trapezoidal": { "$ref": "#/$defs/errorSummary" },
+        "simpson": { "$ref": "#/$defs/errorSummary" }
+      }
+    },
+    "stepStudyEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["h", "eulerErr", "heunErr", "rk4Err"],
+      "properties": {
+        "h": { "type": "number", "exclusiveMinimum": 0 },
+        "eulerErr": { "$ref": "#/$defs/nullableNumber" },
+        "heunErr": { "$ref": "#/$defs/nullableNumber" },
+        "rk4Err": { "$ref": "#/$defs/nullableNumber" }
+      }
+    },
+    "rootMethodResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["iterations", "status", "residual"],
+      "properties": {
+        "iterations": { "type": ["integer", "null"], "minimum": 0 },
+        "status": { "$ref": "#/$defs/rootStatus" },
+        "residual": { "$ref": "#/$defs/nullableNumber" }
+      }
+    },
+    "continuousCrossing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "tStar", "crossingDir", "segment", "bracket", "residual", "bisection", "newton"],
+      "properties": {
+        "status": { "$ref": "#/$defs/rootStatus" },
+        "tStar": { "$ref": "#/$defs/nullableNumber" },
+        "crossingDir": { "$ref": "#/$defs/crossingDirection" },
+        "segment": { "type": ["integer", "null"], "minimum": 0 },
+        "bracket": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nullableNumber" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "residual": { "$ref": "#/$defs/nullableNumber" },
+        "bisection": { "$ref": "#/$defs/rootMethodResult" },
+        "newton": { "$ref": "#/$defs/rootMethodResult" }
+      }
+    },
+    "eventCrossing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "time", "doseIndex", "mergedCount", "before", "after", "deltaC", "crossingDir"],
+      "properties": {
+        "status": { "enum": ["event_crossing", "no_crossing"] },
+        "time": { "$ref": "#/$defs/nullableNumber" },
+        "doseIndex": { "type": ["integer", "null"], "minimum": 0 },
+        "mergedCount": { "type": "integer", "minimum": 1 },
+        "before": { "$ref": "#/$defs/nullableNumber" },
+        "after": { "$ref": "#/$defs/nullableNumber" },
+        "deltaC": { "$ref": "#/$defs/nullableNumber" },
+        "crossingDir": { "$ref": "#/$defs/crossingDirection" }
+      }
+    },
+    "futureBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "tStar", "crossingDir", "source", "continuous", "event"],
+      "properties": {
+        "status": { "$ref": "#/$defs/rootStatus" },
+        "tStar": { "$ref": "#/$defs/nullableNumber" },
+        "crossingDir": { "$ref": "#/$defs/crossingDirection" },
+        "source": { "enum": ["continuous", "event", "none"] },
+        "continuous": { "$ref": "#/$defs/continuousCrossing" },
+        "event": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/eventCrossing" }] }
+      }
+    },
+    "initialBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "risk", "tRisk", "source"],
+      "properties": {
+        "state": { "$ref": "#/$defs/initialState" },
+        "risk": { "type": "boolean" },
+        "tRisk": { "$ref": "#/$defs/nullableNumber" },
+        "source": { "const": "initial" }
+      }
+    },
+    "firstRisk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "time", "source"],
+      "properties": {
+        "status": { "$ref": "#/$defs/firstRiskStatus" },
+        "time": { "$ref": "#/$defs/nullableNumber" },
+        "source": { "$ref": "#/$defs/riskSource" }
+      }
+    },
+    "thresholdBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["threshold", "value0", "direction", "initial", "future", "firstRisk"],
+      "properties": {
+        "threshold": { "type": "number" },
+        "value0": { "type": "number" },
+        "direction": { "$ref": "#/$defs/riskDirection" },
+        "initial": { "$ref": "#/$defs/initialBlock" },
+        "future": { "$ref": "#/$defs/futureBlock" },
+        "firstRisk": { "$ref": "#/$defs/firstRisk" }
+      }
+    },
+    "doseEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["time", "amountMg", "deltaC", "mergedCount", "sourceIndices"],
+      "properties": {
+        "time": { "type": "number", "minimum": 0 },
+        "amountMg": { "type": "number", "exclusiveMinimum": 0 },
+        "deltaC": { "type": "number" },
+        "mergedCount": { "type": "integer", "minimum": 1 },
+        "sourceIndices": { "type": "array", "items": { "type": "integer", "minimum": 1 } }
+      }
+    },
+    "medicationSegment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["t0", "t1", "hSeg", "Xstart", "Xend"],
+      "properties": {
+        "t0": { "type": "number" },
+        "t1": { "type": "number" },
+        "hSeg": { "type": "number", "exclusiveMinimum": 0 },
+        "Xstart": { "type": "number" },
+        "Xend": { "type": "number" }
+      }
+    },
+    "medicationRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["doses", "series", "segments", "errors", "threshold", "assumptions", "limitations"],
+      "properties": {
+        "doses": { "type": "array", "items": { "$ref": "#/$defs/doseEvent" } },
+        "series": { "$ref": "#/$defs/series" },
+        "segments": { "type": "array", "items": { "$ref": "#/$defs/medicationSegment" } },
+        "errors": { "$ref": "#/$defs/odeErrors" },
+        "threshold": { "$ref": "#/$defs/thresholdBlock" },
+        "assumptions": { "$ref": "#/$defs/stringArray" },
+        "limitations": { "$ref": "#/$defs/stringArray" },
+        "interpretation": { "type": "string" }
+      }
+    },
+    "waterModelBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "params", "units", "direction", "series", "grid", "errors", "stepStudy", "threshold", "assumptions", "limitations", "interpretation"],
+      "properties": {
+        "model": { "type": "string", "minLength": 1 },
+        "params": { "type": "object" },
+        "units": { "$ref": "#/$defs/units" },
+        "direction": { "$ref": "#/$defs/riskDirection" },
+        "series": { "$ref": "#/$defs/series" },
+        "grid": { "$ref": "#/$defs/grid" },
+        "errors": { "$ref": "#/$defs/odeErrors" },
+        "stepStudy": { "type": "array", "items": { "$ref": "#/$defs/stepStudyEntry" } },
+        "threshold": { "$ref": "#/$defs/thresholdBlock" },
+        "assumptions": { "$ref": "#/$defs/stringArray" },
+        "limitations": { "$ref": "#/$defs/stringArray" },
+        "interpretation": { "type": "string" }
+      }
+    },
+    "integrationBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exact", "trapezoidal", "simpson"],
+      "properties": {
+        "exact": { "$ref": "#/$defs/nullableNumber" },
+        "trapezoidal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "nIntervals"],
+          "properties": {
+            "value": { "$ref": "#/$defs/nullableNumber" },
+            "nIntervals": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "simpson": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "nIntervals", "adjusted"],
+          "properties": {
+            "value": { "$ref": "#/$defs/nullableNumber" },
+            "nIntervals": { "type": "integer", "minimum": 1 },
+            "adjusted": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "waterScenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "student", "status", "submodels", "assumptions", "limitations", "interpretation"],
+      "properties": {
+        "id": { "const": "water" },
+        "name": { "type": "string", "minLength": 1 },
+        "student": { "const": "Student 1" },
+        "status": { "$ref": "#/$defs/scenarioStatus" },
+        "submodels": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["volume", "chlorine"],
+          "properties": {
+            "volume": { "$ref": "#/$defs/waterModelBlock" },
+            "chlorine": { "$ref": "#/$defs/waterModelBlock" }
+          }
+        },
+        "assumptions": { "$ref": "#/$defs/stringArray" },
+        "limitations": { "$ref": "#/$defs/stringArray" },
+        "interpretation": { "type": "string" }
+      }
+    },
+    "medicationScenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "student", "status", "params", "units", "doseConversionNote", "runs", "assumptions", "limitations", "interpretation"],
+      "properties": {
+        "id": { "const": "medication" },
+        "name": { "type": "string", "minLength": 1 },
+        "student": { "const": "Student 1" },
+        "status": { "$ref": "#/$defs/scenarioStatus" },
+        "params": { "type": "object" },
+        "units": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["concentration", "time"],
+          "properties": {
+            "concentration": { "type": "string", "minLength": 1 },
+            "time": { "type": "string", "minLength": 1 }
+          }
+        },
+        "doseConversionNote": { "type": "string", "minLength": 1 },
+        "runs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["normal", "extraDose"],
+          "properties": {
+            "normal": { "$ref": "#/$defs/medicationRun" },
+            "extraDose": { "$ref": "#/$defs/medicationRun" }
+          }
+        },
+        "assumptions": { "$ref": "#/$defs/stringArray" },
+        "limitations": { "$ref": "#/$defs/stringArray" },
+        "interpretation": { "type": "string" }
+      }
+    },
+    "integrationScenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "student", "status", "model", "params", "units", "series", "grid", "integration", "errors", "threshold", "assumptions", "limitations", "interpretation"],
+      "properties": {
+        "id": { "enum": ["co", "oil"] },
+        "name": { "type": "string", "minLength": 1 },
+        "student": { "const": "Student 2" },
+        "status": { "$ref": "#/$defs/scenarioStatus" },
+        "model": { "type": "string", "minLength": 1 },
+        "params": { "type": "object" },
+        "units": { "$ref": "#/$defs/units" },
+        "series": { "$ref": "#/$defs/series" },
+        "grid": { "$ref": "#/$defs/grid" },
+        "integration": { "$ref": "#/$defs/integrationBlock" },
+        "errors": { "$ref": "#/$defs/integrationErrors" },
+        "threshold": { "$ref": "#/$defs/thresholdBlock" },
+        "assumptions": { "$ref": "#/$defs/stringArray" },
+        "limitations": { "$ref": "#/$defs/stringArray" },
+        "interpretation": { "type": "string" }
+      }
+    }
+  }
+}
