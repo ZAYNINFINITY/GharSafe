@@ -526,12 +526,32 @@ invokes ESLint with this rule set, not a text scanner.
 3. Solver tables show summaries only, never invented iteration histories.
 4. No frontend parameter editing and no what-if numerical simulation (§11.1).
 
-### 11.11 Phase 3/4 boundary
+### 11.11 Phase 3/4 boundary and early Phase 5 authorization
 
 Nothing in §11 reorders, renames or defers a MATLAB step. Phase 3 continues at
 Step 2 (`exactFirstOrder`, `exactFirstOrderIntegral`, `convergenceOrder` + tests)
-and Phase 4 remains as approved. Phase 5 starts only after Step 12 exists and
-this contract is approved.
+and Phase 4 remains as approved. MATLAB remains the primary numerical engine and
+its algorithm implementation is student-owned.
+
+**Narrow early-Phase-5 authorization (explicit user approval, 2026-12-07).**
+Phase 5 presentation/integration scaffolding may begin before Step 12 exists,
+limited to: `web/` scaffold and folder structure; React/TypeScript UI
+architecture; dashboard, sidebar, navigation and the four scenario pages; design
+system, responsive layout and typography; JSON schema/type/validation
+integration; loading, missing, invalid and network-error states; read-only
+charts, tables and provenance components; and build/frontend verification.
+
+This authorization does **not** permit: MATLAB Step 2 implementation; Phase 4
+JSON export implementation; JavaScript numerical calculations; hardcoded or
+fabricated numerical results; fake MATLAB output; schema-valid numerical
+fixtures; or changes to approved mathematical equations/assumptions. The Web App
+is a presentation/analytics layer for MATLAB-generated output (responsive
+foundation for a possible future mobile companion, not a separate native mobile
+app). All numerical outputs shown by the Web App must originate from
+MATLAB-generated `results.json`; until a MATLAB-generated `results.json` is
+available, the Web App must display an honest unavailable/missing state. All §1
+and §11.1–§11.10 restrictions remain unchanged. Phase 5 numerical-data
+publication still depends on Step 12 export.
 
 Deferred: differentiation (`diffRate.m` kept, out of graded scope), mobile/PWA
 companion. Git: `init` done; **no commit, push, merge or deploy** without

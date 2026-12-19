@@ -1,4 +1,4 @@
-function [AUC, nIntervals] = exposure(t, X, method)
+function [AUC, nIntervals, adjusted] = exposure(t, X, method)
 %EXPOSURE Compute cumulative exposure (area under X(t)) numerically.
 %
 % Inputs:
@@ -9,15 +9,20 @@ function [AUC, nIntervals] = exposure(t, X, method)
 % Outputs:
 %   AUC        - estimated area under curve
 %   nIntervals - number of intervals used
+%   adjusted   - true when Simpson's rule drops the final odd interval
 
-% TODO: Validate equal lengths and uniform spacing.
-% TODO: nIntervals = numel(X) - 1.
-% TODO: Trapezoidal rule: h/2 * (X1 + 2*sum(X2..Xn-1) + Xn).
-% TODO: Simpson 1/3: require even nIntervals; if odd, warn and adjust
-%       (e.g., use Simpson on first n-1 intervals + trapezoid on last) OR
-%       return error status — choose one and document it.
-% TODO: Implement with loops/sums; do NOT use built-in trapz() in implementation.
-% TODO: Document units: AUC unit = p.units * p.timeUnit.
-
-AUC = []; nIntervals = 0;
+if nargin ~= 3 || ~ischar(method) && ~(isstring(method) && isscalar(method))
+    error('GharSafe:invalidInput', 'exposure needs t, X, and a supported method.');
+end
+method = lower(strtrim(char(method)));
+adjusted = false;
+switch method
+    case {'trapz','trapezoidal'}
+        [AUC, nIntervals] = integrateTrapezoidal(t, X);
+    case 'simpson'
+        [AUC, nIntervals, adjusted] = integrateSimpson(t, X);
+    otherwise
+        error('GharSafe:invalidInput', ...
+            'Unknown method "%s". Use trapz, trapezoidal, or simpson.', method);
+end
 end

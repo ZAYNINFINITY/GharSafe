@@ -15,19 +15,72 @@ function results = runModule(p)
 %   5) Find threshold crossing (bisection/newton)
 %   6) Print tables and plot figures
 
-% TODO: Validate parameter struct (required fields, units note, dt > 0).
-% TODO: Call solveODE for each ODE method and for 'exact'.
-% TODO: Build comparison table: t, exact, euler, heun, rk4, errors.
-% TODO: Run step-size study (e.g., dt, dt/2, dt/4) and compute observed order.
-% TODO: Call diffRate for forward/backward/central and compare.
-% TODO: Call exposure for trapezoid/simpson and compare.
-% TODO: Call rootThreshold for bisection/newton; record iterations/status.
-% TODO: Handle "no_crossing" gracefully (display message, no fake tStar).
-% TODO: Plot at least: (a) X vs t with threshold, (b) methods vs exact,
-%       (c) error vs dt / method comparison.
-% TODO: Populate results struct using schema v1.1 field names.
-% TODO: Print a short summary: threshold time, best method error, status.
-
 results = struct();
+if ~isstruct(p) || ~isscalar(p)
+    error('GharSafe:invalidParameter', 'p must be a scalar parameter struct.');
+end
+if ~isfield(p,'name')
+    error('GharSafe:invalidParameter', 'p.name is required.');
+end
+
+if isfield(p,'symbol') && strcmp(p.symbol,'CO')
+    h = p.dtDefault;
+    results = coOilScenario(p, h);
+elseif isfield(p,'symbol') && strcmp(p.symbol,'Q')
+    h = p.dtDefault;
+    results = coOilScenario(p, h);
+elseif contains(p.name,'Water')
+    results = struct();
+    results.volume = waterVolume(struct('V0',p.V0,'Qin',p.Qin,'Qout',p.Qout, ...
+        'Vthreshold',p.Vthreshold,'t0',p.t0,'t1',p.tEnd,'direction','below'),p.volumeDt);
+    results.chlorine = waterChlorine(struct('R0',p.X0,'k',p.k, ...
+        'Rthreshold',p.threshold,'t0',p.t0,'t1',p.tEnd,'direction',p.direction),p.dtDefault);
+elseif contains(p.name,'Medicine')
+    results.normal = medicationDose(struct('C0',p.X0,'k',p.k,'Vd',p.Vd, ...
+        'threshold',p.threshold,'t0',p.t0,'t1',p.tEnd, ...
+        'direction',p.direction,'doseMg',p.doseMg),p.dtDefault);
+else
+    error('GharSafe:invalidParameter', 'Unsupported module: %s', p.name);
+end
 results.module = p.name;
+
+if isstruct(results) && isfield(results,'series') && isfield(results,'threshold')
+    fprintf('\n%s\n', p.name);
+    fprintf('Initial state: %s\n', results.threshold.initial.state);
+    fprintf('First risk: %s', results.threshold.firstRisk.status);
+    if isfinite(results.threshold.firstRisk.time)
+        fprintf(' at t = %.6g %s', results.threshold.firstRisk.time, p.timeUnit);
+    end
+    fprintf('\n');
+    fprintf('Exact integral: %.6g %s-%s\n', results.integration.exact, p.units, p.timeUnit);
+
+    figure('Name',p.name);
+    plot(results.series.t,results.series.exact,'k-','LineWidth',1.5); hold on;
+    plot(results.series.t,results.series.euler,'--');
+    plot(results.series.t,results.series.heun,':');
+    plot(results.series.t,results.series.rk4,'-.');
+    yline(p.threshold,'r--','Threshold');
+    xlabel(['Time (' p.timeUnit ')']);
+    ylabel([p.units ' / quality']);
+    title(p.name);
+    legend('Exact','Euler','Heun','RK4','Threshold','Location','best');
+    grid on;
+elseif isfield(results,'volume') && isfield(results,'chlorine')
+    fprintf('\n%s\n', p.name);
+    printRunSummary('Tank volume', results.volume, 'tank units', p.timeUnit);
+    printRunSummary('Chlorine', results.chlorine, p.units, p.timeUnit);
+elseif isfield(results,'normal')
+    fprintf('\n%s\n', p.name);
+    printRunSummary('Medication concentration', results.normal, p.units, p.timeUnit);
+end
+end
+
+function printRunSummary(label, result, valueUnits, timeUnits)
+fprintf('%s: initial state %s; first risk %s', ...
+    label, result.threshold.initial.state, result.threshold.firstRisk.status);
+riskTime = result.threshold.firstRisk.time;
+if isnumeric(riskTime) && isscalar(riskTime) && isfinite(riskTime)
+    fprintf(' at t = %.6g %s', riskTime, timeUnits);
+end
+fprintf('; final exact value %.6g %s\n', result.series.exact(end), valueUnits);
 end

@@ -2,23 +2,25 @@ function p = pMedicine()
 %PMEDICINE Parameters for Medicine Concentration (deep module).
 %   Simplified bolus elimination model: dC/dt = -k*C (S = 0).
 
-% TODO: Confirm half-life / k and minimum effective concentration from cited source.
-% TODO: State clearly: no absorption phase, no dosing advice.
+% Illustrative values only; this is not clinical dosing guidance.
 p = struct();
 p.name      = 'Medicine Concentration (Bolus Elimination)';
 p.symbol    = 'C';
-p.units     = 'mg/L';          % [CONFIRM]
-p.timeUnit  = 'hour';          % [CONFIRM]
-p.X0        = [];              % [TBD] initial concentration after dose
+p.units     = 'mg/L';
+p.timeUnit  = 'h';
+p.X0        = 10;              % initial concentration after a modeled dose
 p.S         = 0;               % bolus elimination only
-p.k         = [];              % [TBD] elimination coefficient (1/hour)
-p.threshold = [];              % [TBD] minimum effective concentration (illustrative)
+p.k         = 0.2;             % elimination coefficient (1/hour)
+p.Vd        = 50;              % illustrative distribution volume
+p.doseMg    = 500;             % illustrative dose amount
+p.threshold = 2;               % illustrative reference threshold
 p.direction = 'below';         % below threshold means next dose window reached
-p.tEnd      = [];              % [TBD]
-p.dtDefault = [];              % [TBD]
+p.t0        = 0;
+p.tEnd      = 24;
+p.dtDefault = 1;
 p.notes     = { ...
     'Simplified bolus elimination: dC/dt = -k*C'; ...
     'No absorption/distribution compartments; no medical advice'; ...
-    'Parameters must be cited before final report'};
+    'All values and thresholds are illustrative project assumptions'};
 
 end

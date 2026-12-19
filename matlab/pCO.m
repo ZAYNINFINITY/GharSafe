@@ -1,25 +1,26 @@
 function p = pCO()
 %PCO Parameters for Indoor CO Accumulation (basic module).
 %   Returns a struct for the model dX/dt = S - kX.
-
-% TODO: Confirm CO generation/ventilation parameters and units from sources.
-% TODO: Ensure S and k*X have matching units (concentration/time).
+%
+% These are clearly marked semester-project illustrative values, not real
+% alarm, exposure, or safety limits. No physical source is claimed.
 p = struct();
 p.name      = 'Indoor CO Accumulation';
 p.symbol    = 'CO';
-p.units     = 'ppm';           % [CONFIRM]
-p.timeUnit  = 'min';           % [CONFIRM]
-p.X0        = 0;               % [CONFIRM assumption]
-p.S         = [];              % [TBD] generation rate (ppm/time)
-p.k         = [];              % [TBD] ventilation/removal coefficient (1/time)
-p.threshold = [];              % [TBD] illustrative threshold
+p.units     = 'ppm';
+p.timeUnit  = 'min';
+p.X0        = 0;
+p.S         = 8;
+p.k         = 0.02;
+p.threshold = 35;
 p.direction = 'above';         % unsafe when CO > threshold
-p.tEnd      = [];              % [TBD]
-p.dtDefault = [];              % [TBD]
+p.tEnd      = 120;
+p.dtDefault = 2;
 p.notes     = { ...
     'Simplified model: dC/dt = S - k*C'; ...
     'Constant generation and ventilation assumed'; ...
+    'Illustrative semester-project parameters only; no source or real alarm limit claimed'; ...
     'May have no crossing if steady state S/k is below threshold'; ...
-    'Illustrative threshold only; not a real alarm system'};
+    'Not a real alarm or engineering safety system'};
 
 end

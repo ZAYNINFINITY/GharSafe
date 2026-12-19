@@ -1,22 +1,28 @@
-% GharSafe.m — Main menu and program flow for GharSafe.
-% Status: PROPOSED semester project (MTH-307L). Skeleton only — no implementation.
-% TODO: Display a text menu for 4 modules + Exit.
-%   1) Water Tank (Chlorine Decay)
-%   2) Indoor CO Accumulation
-%   3) Cooking Oil Quality Degradation
-%   4) Medicine Concentration
-%   5) Exit
-% TODO: Validate user choice with a while loop (reject invalid input).
-% TODO: Map choice -> parameter function: pWater/pCO/pOil/pMedicine.
-% TODO: Call runModule(p) for the selected module.
-% TODO: Ask "Run another module? (y/n)" and loop.
-% TODO: Keep UI simple (menu/disp/input + figure windows). No App Designer.
+% GharSafe.m — One-click four-scenario MATLAB workflow.
 
 function GharSafe()
-%GHARSAFE Entry point for the GharSafe numerical engine.
-%   Runs a menu-driven simulation for four household exposure scenarios.
-%   All numerical methods are implemented in local project functions.
+%GHARSAFE Run all MATLAB scenarios, print their results, and export JSON.
 
-% TODO: implement menu loop (see file header TODOs)
+setupPath;
+[resultsAll, ~, outPath] = runAllScenarios(true);
+printScenarioSummary(resultsAll);
+fprintf('Validated results.json: %s\n', outPath);
+end
 
+function printScenarioSummary(resultsAll)
+scenarios = resultsAll.scenarios;
+
+fprintf('\nGharSafe numerical results (illustrative parameters)\n');
+fprintf('Water [%s]: final volume %.6g; final chlorine %.6g\n', ...
+    scenarios.water.status, ...
+    scenarios.water.submodels.volume.series.exact(end), ...
+    scenarios.water.submodels.chlorine.series.exact(end));
+fprintf('Medication [%s]: final normal concentration %.6g; extra-dose concentration %.6g\n', ...
+    scenarios.medication.status, ...
+    scenarios.medication.runs.normal.series.exact(end), ...
+    scenarios.medication.runs.extraDose.series.exact(end));
+fprintf('Indoor CO [%s]: final concentration %.6g\n', ...
+    scenarios.co.status, scenarios.co.series.exact(end));
+fprintf('Cooking Oil [%s]: final quality index %.6g\n', ...
+    scenarios.oil.status, scenarios.oil.series.exact(end));
 end

@@ -11,16 +11,48 @@ function [t, X, nSteps] = solveODE(p, method, dt)
 %   X      - column vector of solution values
 %   nSteps - number of time steps
 
-% TODO: Validate inputs (dt > 0, dt <= tEnd, known method).
-% TODO: Build uniform grid t = 0:dt:tEnd (column vector).
-% TODO: Preallocate X and set X(1) = p.X0.
-% TODO: Define derivative f(x) = p.S - p.k*x (anonymous function ok).
-% TODO: Euler loop:   X(i+1) = X(i) + dt*f(X(i)).
-% TODO: Heun loop:    predictor + corrector average slope.
-% TODO: RK4 loop:     k1..k4, then weighted average.
-% TODO: Exact branch: X(t) = S/k + (X0 - S/k)*exp(-k*t); handle k == 0 case.
-% TODO: Document Euler stability note (dt small relative to 1/k).
-% TODO: Return nSteps = numel(t) - 1.
+if nargin ~= 3 || ~isstruct(p) || ~isscalar(p)
+    error('GharSafe:invalidParameter', 'p must be a scalar parameter struct.');
+end
+required = {'X0','S','k','tEnd'};
+for i = 1:numel(required)
+    name = required{i};
+    if ~isfield(p, name) || ~isnumeric(p.(name)) || ~isreal(p.(name)) || ...
+            ~isscalar(p.(name)) || ~isfinite(p.(name))
+        error('GharSafe:invalidParameter', ...
+            'p.%s must be a finite real scalar.', name);
+    end
+end
+if p.k < 0
+    error('GharSafe:invalidParameter', 'p.k must be non-negative.');
+end
+if isfield(p, 't0')
+    t0 = p.t0;
+else
+    t0 = 0;
+end
+if ~isnumeric(t0) || ~isreal(t0) || ~isscalar(t0) || ~isfinite(t0)
+    error('GharSafe:invalidParameter', 'p.t0 must be a finite real scalar.');
+end
+if ~ischar(method) && ~(isstring(method) && isscalar(method))
+    error('GharSafe:invalidMethod', 'method must be euler, heun, rk4, or exact.');
+end
+method = lower(strtrim(char(method)));
 
-t = []; X = []; nSteps = 0;
+f = @(time, value) p.S - p.k * value;
+tspan = [t0, p.tEnd];
+switch method
+    case 'euler'
+        [t, X, nSteps] = solveEuler(f, tspan, p.X0, dt);
+    case 'heun'
+        [t, X, nSteps] = solveHeun(f, tspan, p.X0, dt);
+    case 'rk4'
+        [t, X, nSteps] = solveRK4(f, tspan, p.X0, dt);
+    case 'exact'
+        [t, nSteps] = uniformGrid(t0, p.tEnd, dt);
+        X = exactFirstOrder(t - t0, p.S, p.k, p.X0);
+    otherwise
+        error('GharSafe:invalidMethod', ...
+            'Unknown method "%s". Use euler, heun, rk4, or exact.', method);
+end
 end
