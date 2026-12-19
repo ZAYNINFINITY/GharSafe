@@ -13,6 +13,7 @@ desktop.ini
 # logs and temporary files
 diary*
 *.tmp
-# build output (Phase 5, not started)
+# build output (Phase 5)
 node_modules/
 dist/
+*.tsbuildinfo

@@ -1,0 +1,36 @@
+{
+  "name": "gharsafe-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run check-types && npm run check-no-math && npm run check-results && tsc -b && vite build",
+    "preview": "vite preview",
+    "sync-matlab-results": "node scripts/sync-matlab-results.mjs",
+    "sync-contract": "node scripts/sync-contract.mjs",
+    "gen-types": "node scripts/gen-types.mjs",
+    "check-types": "node scripts/gen-types.mjs --check",
+    "check-results": "node scripts/check-results.mjs",
+    "check-no-math": "node scripts/check-no-math.mjs"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.1",
+    "recharts": "^3.11.3"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@typescript-eslint/parser": "^8.74.0",
+    "@typescript-eslint/utils": "^8.74.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^9.39.5",
+    "json-schema-to-typescript": "^15.0.4",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10"
+  }
+}
