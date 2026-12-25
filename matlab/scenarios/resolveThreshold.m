@@ -86,13 +86,14 @@ if searchStart > t1
     return
 end
 
-intervals = searchIntervals(searchStart, t1, breakTimes);
-for intervalIndex = 1:numel(intervals)
-    a = intervals{intervalIndex}(1);
-    b = intervals{intervalIndex}(2);
+breaks = breakTimes(isfinite(breakTimes) & breakTimes > searchStart & breakTimes < t1);
+edges = [searchStart, unique(breaks(:).'), t1];
+for intervalIndex = 1:numel(edges)-1
+    a = edges(intervalIndex);
+    b = edges(intervalIndex+1);
     % The right edge of every interval except the last is a caller-owned
     % discontinuity. Do not evaluate the jumped value on the left side.
-    skipRightEdge = intervalIndex < numel(intervals);
+    skipRightEdge = intervalIndex < numel(edges)-1;
     span = b - a;
     if span <= 0
         continue
@@ -203,21 +204,6 @@ for intervalIndex = 1:numel(intervals)
 end
 
 out.status = 'no_crossing';
-end
-
-function intervals = searchIntervals(startT, endT, breakTimes)
-%SEARCHINTERVALS  Split [startT,endT] at caller-owned discontinuities.
-edges = startT;
-if ~isempty(breakTimes)
-    breaks = breakTimes(isfinite(breakTimes) & breakTimes > startT & breakTimes < endT);
-    edges = [edges, unique(breaks(:).')]; %#ok<AGROW>
-end
-edges = [edges, endT]; %#ok<AGROW>
-
-intervals = cell(1, numel(edges) - 1);
-for i = 1:(numel(edges) - 1)
-    intervals{i} = [edges(i), edges(i + 1)];
-end
 end
 
 function dir = crossingDirection(prevF, currF)

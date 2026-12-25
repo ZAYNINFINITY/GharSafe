@@ -1,27 +1,5 @@
 function out = waterVolume(p, h)
-%WATERVOLUME  Water-tank volume submodel: dV/dt = Qin - Qout.
-%
-%   out = waterVolume(p, h)
-%
-%   INPUTS
-%     p : scalar struct with finite real scalars
-%           V0         initial volume at t0
-%           Qin        inflow rate (volume / time)
-%           Qout       outflow rate (volume / time)
-%           Vthreshold reference volume for the risk predicate
-%           t0, t1     simulation window, t1 > t0
-%         optional
-%           direction  'below' (default, low volume is bad) or 'above'
-%     h : requested step; must divide (t1-t0) exactly (uniformGrid policy)
-%
-%   OUTPUT (struct)
-%     t        column time vector
-%     series   .euler .heun .rk4 .exact  (column vectors, same length as t)
-%     errors   .euler .heun .rk4         (errorSummary structs vs exact)
-%     grid     .hRequested .hEffective .steps
-%     crossing analytic, honest crossing information (kept for existing checks)
-%     threshold contract threshold block (Step 5b / resolveThreshold)
-%     params   validated inputs actually used
+% Tank volume model: dV/dt = Qin - Qout.
 
 q = readWaterParams(p, {'V0', 'Qin', 'Qout', 'Vthreshold', 't0', 't1'});
 

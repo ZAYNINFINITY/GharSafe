@@ -1,30 +1,7 @@
 function [AUC, nIntervals] = integrateTrapezoidal(t, X)
-%INTEGRATETRAPEZOIDAL  Composite trapezoidal rule on a strict uniform grid.
-%
-%   [AUC, nIntervals] = integrateTrapezoidal(t, X)
-%
-%   Contract v2.1, section 3: integration rejects non-uniform input vectors.
-%   This is a base-MATLAB loop implementation: no trapz, no toolboxes.
-%
-%   INPUTS
-%     t   real numeric vector, strictly increasing and uniformly spaced
-%     X   real numeric vector with the same number of elements as t
-%
-%   OUTPUTS
-%     AUC         area under X(t), using each interval's own width
-%     nIntervals  numel(X) - 1
-%
-%   ERRORS
-%     GharSafe:invalidInput      wrong type, wrong length, < 2 points,
-%                                non-finite values, or t not increasing
-%     GharSafe:nonUniformGrid    spacing differs from the uniform step
-%
-%   The grid check mirrors uniformGrid's relative tolerance so a vector
-%   accepted by the ODE solvers is also accepted here.
-%
-%   See also integrateSimpson, uniformGrid.
+% Composite trapezoidal rule: each area = h*(y1+y2)/2.
+% Validate the grid before summing actual interval widths.
 
-% ---- 1. named tolerance -------------------------------------------------
 GRID_REL_TOL = 1e-9;
 
 % ---- 2. validate inputs -------------------------------------------------

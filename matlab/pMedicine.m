@@ -18,6 +18,10 @@ p.direction = 'below';         % below threshold means next dose window reached
 p.t0        = 0;
 p.tEnd      = 24;
 p.dtDefault = 1;
+p.extraThreshold = 12;
+p.extraDirection = 'above';
+p.extraDoseTime = 6;
+p.extraDoseMg = 500;
 p.notes     = { ...
     'Simplified bolus elimination: dC/dt = -k*C'; ...
     'No absorption/distribution compartments; no medical advice'; ...

@@ -1,26 +1,5 @@
 function out = waterChlorine(p, h)
-%WATERCHLORINE  Water chlorine submodel: dR/dt = -k*R.
-%
-%   out = waterChlorine(p, h)
-%
-%   INPUTS
-%     p : scalar struct with finite real scalars
-%           R0         initial free-chlorine concentration at t0
-%           k          decay rate (must be >= 0 for a decay model)
-%           Rthreshold reference concentration for the risk predicate
-%           t0, t1     simulation window, t1 > t0
-%         optional
-%           direction  'below' (default, low chlorine is bad) or 'above'
-%     h : requested step; must divide (t1-t0) exactly (uniformGrid policy)
-%
-%   OUTPUT (struct)
-%     t        column time vector
-%     series   .euler .heun .rk4 .exact  (column vectors, same length as t)
-%     errors   .euler .heun .rk4         (errorSummary structs vs exact)
-%     grid     .hRequested .hEffective .steps
-%     crossing analytic, honest crossing information (kept for existing checks)
-%     threshold contract threshold block (Step 5b / resolveThreshold)
-%     params   validated inputs actually used
+% Chlorine model: dR/dt = -k*R.
 
 q = readWaterParams(p, {'R0', 'k', 'Rthreshold', 't0', 't1'});
 

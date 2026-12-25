@@ -1,34 +1,7 @@
 function [AUC, nIntervals, adjusted] = integrateSimpson(t, X)
-%INTEGRATESIMPSON  Composite Simpson 1/3 rule on a strict uniform grid.
-%
-%   [AUC, nIntervals, adjusted] = integrateSimpson(t, X)
-%
-%   Contract v2.1, section 3 and section 11.6: integration rejects non-uniform
-%   input vectors, and an odd interval count is adjusted to an even count.
-%   Base MATLAB loops only: no trapz, no toolboxes.
-%
-%   INPUTS
-%     t   real numeric vector, strictly increasing and uniformly spaced
-%     X   real numeric vector with the same number of elements as t
-%
-%   OUTPUTS
-%     AUC         area under X(t) over the intervals actually used
-%     nIntervals  even interval count actually used
-%     adjusted    true when the final odd interval was dropped
-%
-%   CHOICE FOR AN ODD COUNT: when numel(t)-1 is odd, the last interval is
-%   dropped so Simpson 1/3 still applies to an even number of intervals.
-%   `adjusted = true` reports that honestly; the UI shows the matching badge.
-%   With fewer than three points Simpson cannot run at all, so it errors.
-%
-%   ERRORS
-%     GharSafe:invalidInput      wrong type, wrong length, < 3 points,
-%                                non-finite values, or t not increasing
-%     GharSafe:nonUniformGrid    spacing differs from the uniform step
-%
-%   See also integrateTrapezoidal, uniformGrid.
+% Composite Simpson 1/3: h/3*(y1+4*y2+y3).
+% Drop and report one odd final interval; validate the grid first.
 
-% ---- 1. named tolerance -------------------------------------------------
 GRID_REL_TOL = 1e-9;
 
 % ---- 2. validate inputs -------------------------------------------------

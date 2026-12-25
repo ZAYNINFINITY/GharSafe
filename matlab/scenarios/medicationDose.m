@@ -17,6 +17,9 @@ function run = medicationDose(p, h)
 %     doses, series, segments, errors, threshold, assumptions, limitations, interpretation
 
 q = readMedicationParams(p);
+if ~isnumeric(h) || ~isreal(h) || ~isscalar(h) || ~isfinite(h) || h <= 0
+    error('GharSafe:invalidStep','Medication step must be a positive finite real scalar.');
+end
 
 % Build dose list (initial dose record + optional extra dose)
 doses = emptyDoses();
