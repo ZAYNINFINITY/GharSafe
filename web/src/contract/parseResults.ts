@@ -2,6 +2,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import schema from './schema.json';
 import type { Results } from './branded.generated';
+import { normalizeMatlabExport } from './normalizeMatlabExport.js';
 import { checkInvariants } from './invariants.js';
 
 export type ContractValidationKind = 'schema' | 'invariant';
@@ -33,7 +34,7 @@ const validate = ajv.compile(schema);
 export function parseResults(raw: unknown): Results {
   // Keep `raw` as `unknown`: Ajv's generated type guard is an internal detail
   // of the validator, not a substitute for the branded contract type.
-  const input: unknown = raw;
+  const input: unknown = normalizeMatlabExport(raw);
   if (!validate(input)) {
     const issues = (validate.errors ?? []).map((error) => {
       const path = error.instancePath || '/';

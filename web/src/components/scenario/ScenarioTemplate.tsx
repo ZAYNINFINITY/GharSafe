@@ -3,6 +3,7 @@ import { PageHeader } from '../layout/PageHeader';
 import { DataState } from '../primitives/DataState';
 import { StatusBanner } from '../primitives/StatusBanner';
 import { useResults } from '../../data/ResultsContext';
+import { ScenarioVisual } from './ScenarioVisual';
 import { ScenarioResults } from '../results/ScenarioResults';
 
 export type ScenarioConfig = {
@@ -14,7 +15,6 @@ export type ScenarioConfig = {
   hazard: string;
   model: string;
   method: string;
-  storySlot: string;
   /** Optional illustrative demo preview (Phase C). Must not contain genuine MATLAB results. */
   demoPreview?: ReactNode;
 };
@@ -49,17 +49,8 @@ export function ScenarioTemplate({ cfg }: { cfg: ScenarioConfig }) {
           <div className="card card-pad"><p>{cfg.context}</p></div>
         </Section>
 
-        <Section title="2. Story & visual explanation" subtitle="Reserved for scenario animation/visual assets.">
-          <div className="story-slot" data-story-slot={cfg.id}>
-            <div className="slot-label">Animation / visual slot</div>
-            <h3>{cfg.storySlot}</h3>
-            <p>This area is intentionally reserved for the scenario storytelling asset. The web app provides the container and context; no fabricated numerical result is shown here.</p>
-            <div className="slot-meta">
-              <span className="pill neutral">Asset: pending</span>
-              <span className="pill neutral">Owner: visual asset</span>
-              <span className="pill neutral">Renderer: web app</span>
-            </div>
-          </div>
+        <Section title="2. Visual explanation">
+          <ScenarioVisual id={cfg.id} />
         </Section>
 
         <Section title="3. Hazard & mathematical model" subtitle="What can go wrong, and how the model represents it.">

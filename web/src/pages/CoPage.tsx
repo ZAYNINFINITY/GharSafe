@@ -9,6 +9,5 @@ export function CoPage() {
     hazard: 'CO concentration can rise above a reference threshold, indicating dangerous indoor air conditions.',
     model: 'Constant-source linear model: dC/dt = S - kC (source minus ventilation/removal), with the exact reference solution defined by the contract.',
     method: 'MATLAB evaluates the model and applies numerical integration (Trapezoidal / Simpson) and root finding as defined, with error analysis against the exact reference.',
-    storySlot: 'Room filling with CO and ventilation effect (animation asset placeholder).'
   }} />;
 }

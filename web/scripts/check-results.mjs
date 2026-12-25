@@ -3,6 +3,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
+import { normalizeMatlabExport } from '../src/contract/normalizeMatlabExport.js';
 import { checkInvariants } from '../src/contract/invariants.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -24,7 +25,7 @@ if (!existsSync(dataPath)) {
 const schema = JSON.parse(readFileSync(schemaPath, 'utf8'));
 let data;
 try {
-  data = JSON.parse(readFileSync(dataPath, 'utf8'));
+  data = normalizeMatlabExport(JSON.parse(readFileSync(dataPath, 'utf8')));
 } catch (err) {
   console.error(`results.json is not valid JSON: ${err instanceof Error ? err.message : err}`);
   process.exit(1);

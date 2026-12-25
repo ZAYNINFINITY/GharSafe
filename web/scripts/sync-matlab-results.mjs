@@ -5,40 +5,32 @@ import { dirname, resolve, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const scriptDir = dirname(fileURLToPath(import.meta.url));
-const webRoot = resolve(scriptDir, '..');
-const validatorPath = resolve(scriptDir, 'check-results.mjs');
-const destinationPath = resolve(webRoot, 'public', 'data', 'results.json');
+const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const validatorPath = resolve(webRoot, 'scripts/check-results.mjs');
+const destinationPath = resolve(webRoot, 'public/data/results.json');
+const statusPath = resolve(webRoot, '.gharsafe-sync-status.json');
 const sourceArgument = process.argv[2];
 const watchMode = process.argv.slice(3).includes('--watch');
-
 if (!sourceArgument) {
-  console.error('Usage: npm run sync-matlab-results -- <MATLAB Drive results.json path> [--watch]');
+  console.error('Usage: npm run sync-matlab-results -- <MATLAB results.json path> [--watch]');
   process.exit(2);
 }
-
 const sourcePath = resolve(sourceArgument);
-if (sourcePath === destinationPath) {
-  console.error('Source and destination are the same file; refusing to sync.');
+if (sourcePath.toLowerCase() === destinationPath.toLowerCase()) {
+  console.error('Source and destination must be different files.');
   process.exit(2);
 }
+let lastHash = '', generatedAt = null, lastSuccessAt = null, lastState = '';
+const hashOf = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
-const sourceDirectory = dirname(sourcePath);
-let lastHash = '';
-let syncQueue = Promise.resolve();
-
-async function validateSnapshot(snapshotPath) {
-  const validation = spawnSync(process.execPath, [validatorPath, snapshotPath], {
-    cwd: webRoot,
-    encoding: 'utf8',
-  });
-
-  if (validation.error) {
-    throw validation.error;
-  }
-  if (validation.status !== 0) {
-    const output = [validation.stdout, validation.stderr].filter(Boolean).join('\n').trim();
-    throw new Error(output || `Results validation exited with status ${validation.status}.`);
+async function atomicWrite(path, contents) {
+  await mkdir(dirname(path), { recursive: true });
+  const temporaryPath = join(dirname(path), `.gharsafe-${randomUUID()}.tmp`);
+  try {
+    await writeFile(temporaryPath, contents, { flag: 'wx' });
+    await rename(temporaryPath, path);
+  } finally {
+    await rm(temporaryPath, { force: true });
   }
 }
 
@@ -47,60 +39,58 @@ async function syncOnce() {
   const contents = await readFile(sourcePath);
   const after = await stat(sourcePath);
   if (before.size !== after.size || before.mtimeMs !== after.mtimeMs) {
-    throw new Error('MATLAB Drive results changed while being read; waiting for the next update.');
+    throw new Error('Source changed during read; retrying.');
   }
-
-  const hash = createHash('sha256').update(contents).digest('hex');
-  if (hash === lastHash) {
-    return;
-  }
-
-  const validationDirectory = await mkdtemp(join(tmpdir(), 'gharsafe-results-'));
-  const snapshotPath = join(validationDirectory, 'results.json');
+  const hash = hashOf(contents);
+  let destinationHash = '';
+  try { destinationHash = hashOf(await readFile(destinationPath)); } catch {}
+  if (hash === lastHash && hash === destinationHash) return;
+  const dir = await mkdtemp(join(tmpdir(), 'gharsafe-results-'));
   try {
-    await writeFile(snapshotPath, contents, { flag: 'wx' });
-    await validateSnapshot(snapshotPath);
+    const snapshot = join(dir, 'results.json');
+    await writeFile(snapshot, contents);
+    const validation = spawnSync(process.execPath, [validatorPath, snapshot], {
+      cwd: webRoot, encoding: 'utf8', timeout: 15000,
+    });
+    if (validation.error) throw validation.error;
+    if (validation.status !== 0) throw new Error((validation.stderr || validation.stdout || 'Validation failed').trim());
   } finally {
-    await rm(validationDirectory, { recursive: true, force: true });
+    await rm(dir, { recursive: true, force: true });
   }
-
-  await mkdir(dirname(destinationPath), { recursive: true });
-  const temporaryPath = join(dirname(destinationPath), `.results-${process.pid}-${randomUUID()}.tmp`);
-  try {
-    await writeFile(temporaryPath, contents, { flag: 'wx' });
-    await rename(temporaryPath, destinationPath);
-  } catch (error) {
-    await rm(temporaryPath, { force: true });
-    throw error;
-  }
-
-  lastHash = hash;
   const data = JSON.parse(contents.toString('utf8'));
-  console.log(
-    `[SYNCED] ${sourcePath} -> ${destinationPath} (${contents.length} bytes, generatedAt=${data.meta.generatedAt}, sha256=${hash})`,
-  );
+  await atomicWrite(destinationPath, contents);
+  lastHash = hash;
+  generatedAt = data.meta.generatedAt;
+  lastSuccessAt = new Date().toISOString();
+  console.log(`[SYNCED] MATLAB export generatedAt=${generatedAt}; ${contents.length} bytes.`);
 }
 
-function enqueueSync(reportFailure = true) {
-  const task = syncQueue.then(syncOnce);
-  syncQueue = task.catch((error) => {
-    if (reportFailure) {
-      console.error(`[SYNC FAILED] ${error instanceof Error ? error.message : String(error)}`);
-    }
-  });
-  return reportFailure ? syncQueue : task;
+async function check() {
+  let state = 'synced', message = 'Watching MATLAB export file.';
+  try {
+    await syncOnce();
+  } catch (error) {
+    state = error?.code === 'ENOENT' ? 'waiting' : 'error';
+    message = state === 'waiting' ? 'Waiting for MATLAB results.json.' : 'Export could not be validated or copied; previous display retained.';
+    if (state !== lastState || !watchMode) console.error(`[SYNC ${state.toUpperCase()}] ${error.message}`);
+    if (!watchMode) throw error;
+  }
+  if (watchMode) {
+    await atomicWrite(statusPath, JSON.stringify({
+      state, message, generatedAt, lastSuccessAt, checkedAt: new Date().toISOString(),
+    }));
+  }
+  lastState = state;
 }
 
 async function main() {
-  await stat(sourceDirectory);
-  await enqueueSync(false);
-  if (watchMode) {
-    setInterval(() => enqueueSync(), 1000);
-    console.log(`[WATCHING] polling ${sourcePath} once per second; refresh after a [SYNCED] update.`);
-  }
+  console.log(`[${watchMode ? 'WATCHING' : 'IMPORTING'}] ${sourcePath}`);
+  do {
+    await check();
+    if (watchMode) await new Promise((done) => setTimeout(done, 1000));
+  } while (watchMode);
 }
-
 main().catch((error) => {
-  console.error(`[SYNC FAILED] ${error instanceof Error ? error.message : String(error)}`);
+  console.error(`[SYNC FAILED] ${error.message}`);
   process.exitCode = 1;
 });

@@ -9,6 +9,5 @@ export function OilPage() {
     hazard: 'Oil quality can fall below an illustrative limit, signalling it should be replaced (educational model, not a lab test).',
     model: 'Constant-source linear form / quality model dQ/dt = S - kQ as specified in the contract (including the defined k = 0 limit case).',
     method: 'MATLAB evaluates the model and applies numerical integration (Trapezoidal / Simpson) and root finding as defined, with error analysis against the exact reference.',
-    storySlot: 'Oil quality declining across heating cycles (animation asset placeholder).'
   }} />;
 }

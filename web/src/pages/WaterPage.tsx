@@ -11,7 +11,6 @@ export function WaterPage() {
     hazard: 'Unsafe water use: the tank may run too low, or chlorine may drop below the level needed to keep water safe.',
     model: 'Two submodels: water volume (dV/dt = Qin - Qout) and chlorine decay (dC/dt = -kC). Threshold/risk direction is defined in the MATLAB contract.',
     method: 'MATLAB computes the model using Euler, Heun (RK2) and RK4, compares against the exact solution, and reports error metrics and threshold timing.',
-    storySlot: 'Water tank: inflow/outflow and chlorine decay over time (animation asset placeholder).',
     demoPreview: (
       <DemoInputPanel
         adapter={waterDemoAdapter}

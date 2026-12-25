@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.gharsafe-sync-status.json
+.gharsafe-*.tmp
+public/data/.gharsafe-*.tmp
