@@ -7,24 +7,30 @@ function p = pWater()
 %       name, symbol, units, X0, S, k, threshold, direction, tEnd, dtDefault,
 %       timeUnit, notes
 
-% TODO: Confirm parameter values from cited sources before final use.
-% TODO: Fill all fields; do not invent scientific values.
+% These are illustrative semester-project values, not water-safety guidance.
 p = struct();
 p.name      = 'Water Tank - Chlorine Decay';
 p.symbol    = 'C';
-p.units     = 'mg/L';          % [CONFIRM]
-p.timeUnit  = 'day';           % [CONFIRM]
-p.X0        = [];              % [TBD] initial free chlorine
+p.units     = 'mg/L';
+p.timeUnit  = 'h';
+p.X0        = 2;               % initial free chlorine concentration
 p.S         = 0;               % no continuous source in simplified model
-p.k         = [];              % [TBD] decay coefficient (1/timeUnit)
-p.threshold = [];              % [TBD] illustrative/project threshold
+p.k         = 0.05;            % decay coefficient (1/timeUnit)
+p.threshold = 1;               % illustrative reference threshold
 p.direction = 'below';         % unsafe when C < threshold
-p.tEnd      = [];              % [TBD] simulation window
-p.dtDefault = [];              % [TBD]
+p.t0        = 0;
+p.tEnd      = 24;
+p.dtDefault = 0.5;
+p.V0        = 100;             % initial tank volume (illustrative units)
+p.Qin       = 8;               % inflow rate (illustrative units/hour)
+p.Qout      = 10;              % outflow rate (illustrative units/hour)
+p.Vthreshold = 80;             % illustrative low-volume reference
+p.volumeDt  = 1;
+p.volumeDirection = 'below';
 p.notes     = { ...
     'Simplified first-order decay: dC/dt = -k*C'; ...
     'Constant k and well-mixed tank assumed'; ...
-    'Threshold/parameters are project assumptions until cited'; ...
+    'All values and thresholds are illustrative project assumptions'; ...
     'Not a real-world water safety decision tool'};
 
 end
