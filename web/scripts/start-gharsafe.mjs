@@ -6,18 +6,18 @@ import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline/promises';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const relative = 'GharSafe-Organized/matlab/output/results.json';
+const relative = 'GharSafe/matlab/results.json';
 const candidates = [
   resolve(homedir(), 'MATLAB Drive', relative),
   resolve(homedir(), 'Documents', 'MATLAB Drive', relative),
-  resolve(root, '../matlab/output/results.json'),
+  resolve(root, '../matlab/results.json'),
 ];
 let source = process.argv[2] || process.env.GHARSAFE_RESULTS_PATH;
 if (!source) {
   const suggested = candidates.find(existsSync) || candidates[0];
   const prompt = createInterface({ input: process.stdin, output: process.stdout });
   console.log('Use the local MATLAB Drive Connector copy for automatic MATLAB Online updates.');
-  source = (await prompt.question(`Path to MATLAB output/results.json [${suggested}]: `)).trim() || suggested;
+  source = (await prompt.question(`Path to MATLAB results.json [${suggested}]: `)).trim() || suggested;
   prompt.close();
 }
 source = resolve(source.replace(/^"|"$/g, ''));
