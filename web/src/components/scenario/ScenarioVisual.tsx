@@ -1,27 +1,32 @@
 type ScenarioId = 'water' | 'medication' | 'co' | 'oil';
 
-const story = {
-  water: { title: 'Tank balance & chlorine decay', text: 'Inflow and outflow change the stored water volume. Residual chlorine decreases with time in the model.', labels: ['Inflow', 'Tank storage', 'Outflow'] },
-  medication: { title: 'Dose and elimination', text: 'A dose increases the modelled concentration, followed by elimination. The extra dose is a separate educational event.', labels: ['Dose', 'Concentration', 'Elimination'] },
-  co: { title: 'Indoor source and ventilation', text: 'A source adds carbon monoxide; ventilation removes it. MATLAB models the balance and accumulated exposure.', labels: ['Source', 'Indoor air', 'Ventilation'] },
-  oil: { title: 'Repeated heating', text: 'The illustrative quality index declines across heating cycles. MATLAB computes the model and cumulative change.', labels: ['Heating', 'Oil quality', 'Repeated cycles'] },
+const titles = {
+  water: 'The water beneath our home',
+  medication: 'What happens after a dose?',
+  co: 'A hazard we cannot see',
+  oil: 'The oil is used again',
 };
 
 export function ScenarioVisual({ id }: { id: ScenarioId }) {
-  const scene = story[id];
-  return <figure className="scenario-visual">
-    <div className={`visual-scene visual-${id}`} aria-hidden="true">
-      <div className="visual-stage">
-        <div className="visual-source"><span /><span /><span /></div>
-        <div className="visual-vessel"><div className="visual-fill" /><i /><i /><i /></div>
-        <div className="visual-outlet"><span /><span /><span /></div>
+  return <figure className="scenario-film">
+    <div className="scenario-film-heading">
+      <div>
+        <h3>{titles[id]}</h3>
+        <p>Real-world situation → mathematical model → MATLAB methods</p>
       </div>
-      <div className="visual-labels">{scene.labels.map((label) => <span key={label}>{label}</span>)}</div>
+      <span className="pill neutral">30 seconds</span>
     </div>
-    <figcaption className="visual-caption">
-      <h3>{scene.title}</h3>
-      <p>{scene.text}</p>
-      <p className="visual-note">Conceptual animation, not a scaled simulation. Numerical plots below use MATLAB output.</p>
-    </figcaption>
+    <video
+      key={id}
+      controls
+      playsInline
+      preload="metadata"
+      poster={`/stories/${id}-poster.jpg`}
+      aria-label={`${titles[id]} — 30-second captioned scenario film`}
+    >
+      <source src={`/stories/${id}.mp4`} type="video/mp4" />
+      <p><a href={`/stories/${id}.mp4`}>Open the scenario film</a></p>
+    </video>
+    <figcaption>Silent, captioned explainer for live presentation. Illustrations are schematic; actual numerical values are shown in the MATLAB results below.</figcaption>
   </figure>;
 }

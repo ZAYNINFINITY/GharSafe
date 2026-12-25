@@ -45,12 +45,12 @@ export function ScenarioTemplate({ cfg }: { cfg: ScenarioConfig }) {
       <div className="stack">
         <DataState state={state} />
 
-        <Section title="1. Scenario context" subtitle="Real-world situation and why this matters.">
-          <div className="card card-pad"><p>{cfg.context}</p></div>
+        <Section title="1. Scenario story">
+          <ScenarioVisual id={cfg.id} />
         </Section>
 
-        <Section title="2. Visual explanation">
-          <ScenarioVisual id={cfg.id} />
+        <Section title="2. Scenario context" subtitle="Real-world situation and why this matters.">
+          <div className="card card-pad"><p>{cfg.context}</p></div>
         </Section>
 
         <Section title="3. Hazard & mathematical model" subtitle="What can go wrong, and how the model represents it.">
