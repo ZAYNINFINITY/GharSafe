@@ -1,0 +1,17 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.000 line:72%
+Before school, Amina fills her bottle. Her family relies on water stored beneath the courtyard.
+
+00:00:07.000 --> 00:00:14.000 line:72%
+By afternoon, washing and cooking have drawn from the same tank. Its reserve is getting lower.
+
+00:00:14.000 --> 00:00:21.000 line:72%
+But there is another change she cannot see: the chlorine left in the stored water slowly decays.
+
+00:00:21.000 --> 00:00:28.000 line:72%
+GharSafe models the changing volume and chlorine separately, using the inflow, outflow and decay rate.
+
+00:00:28.000 --> 00:00:36.000 line:72%
+Now follow the MATLAB curves and see when each reaches its chosen illustrative reference level.
+

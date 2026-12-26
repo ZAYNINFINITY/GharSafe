@@ -22,13 +22,13 @@ export function DashboardPage() {
     { route: '/water', name: 'Tank volume', model: s.water.submodels.volume.model,
       threshold: s.water.submodels.volume.threshold,
       timeUnit: s.water.submodels.volume.units.time, stateUnit: s.water.submodels.volume.units.state },
-    { route: '/water', name: 'Residual chlorine', model: s.water.submodels.chlorine.model,
+    { route: '/water?case=chlorine', name: 'Residual chlorine', model: s.water.submodels.chlorine.model,
       threshold: s.water.submodels.chlorine.threshold,
       timeUnit: s.water.submodels.chlorine.units.time, stateUnit: s.water.submodels.chlorine.units.state },
     { route: '/medication', name: 'Normal dose', model: 'dC/dt = -kC',
       threshold: s.medication.runs.normal.threshold,
       timeUnit: s.medication.units.time, stateUnit: s.medication.units.concentration },
-    { route: '/medication', name: 'Extra dose', model: 'dC/dt = -kC + dose event',
+    { route: '/medication?case=extra', name: 'Extra dose', model: 'dC/dt = -kC + dose event',
       threshold: s.medication.runs.extraDose.threshold,
       timeUnit: s.medication.units.time, stateUnit: s.medication.units.concentration },
     { route: '/co', name: 'Indoor CO', model: s.co.model,
@@ -41,8 +41,8 @@ export function DashboardPage() {
     <div className="stack">
       <PageHeader
         eyebrow="GharSafe · MATLAB numerical engine"
-        title="Six household simulation cases, one validated MATLAB export"
-        intro="Four scenarios cover water, medication, indoor carbon monoxide and cooking oil. Each card shows the governing model from the MATLAB export and the first time the trajectory reaches its illustrative threshold."
+        title="Household simulations"
+        intro="Explore six MATLAB simulation cases and their illustrative threshold results."
       />
       <DataState state={state} />
       {data && (
