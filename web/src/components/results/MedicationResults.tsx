@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import type { MedicationScenario, MedicationRun } from '../../contract/branded.generated';
 import { SeriesChart } from './SeriesChart';
 import { ErrorTable } from './ErrorTable';
@@ -86,14 +87,20 @@ function RunBlock({ title, run, units }: { title: string; run: MedicationRun; un
 }
 
 export function MedicationResults({ scenario }: { scenario: MedicationScenario }) {
+  const [params, setParams] = useSearchParams();
+  const second = params.get('case') === 'extra';
+  const setSecond = (value: boolean) => setParams(value ? { case: 'extra' } : {}, { replace: true });
   return (
     <div className="stack">
       <div className="card card-pad">
         <h3>Dose conversion</h3>
         <p className="small muted">{scenario.doseConversionNote}</p>
       </div>
-      <RunBlock title="Normal run" run={scenario.runs.normal} units={scenario.units} />
-      <RunBlock title="Extra-dose run" run={scenario.runs.extraDose} units={scenario.units} />
+      <div className="view-tabs" aria-label="Simulation case">
+        <button type="button" aria-pressed={!second} className={!second ? 'selected' : ''} onClick={() => setSecond(false)}>Normal dose</button>
+        <button type="button" aria-pressed={second} className={second ? 'selected' : ''} onClick={() => setSecond(true)}>Extra dose</button>
+      </div>
+      {second ? <RunBlock title="Extra-dose run" run={scenario.runs.extraDose} units={scenario.units} /> : <RunBlock title="Normal run" run={scenario.runs.normal} units={scenario.units} />}
     </div>
   );
 }

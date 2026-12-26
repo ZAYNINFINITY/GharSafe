@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   CartesianGrid,
   Line,
@@ -36,6 +37,9 @@ function toNum(v: unknown): number | undefined {
 }
 
 export function SeriesChart({ series, xLabel, yLabel, threshold, title, event, crossingTime }: Props) {
+  const [cursor, setCursor] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [hidden, setHidden] = useState<string[]>([]);
   const data: Point[] = [];
   const count = series.t.length;
   for (let i = 0; i < count; i += 1) {
@@ -58,6 +62,19 @@ export function SeriesChart({ series, xLabel, yLabel, threshold, title, event, c
   const hasHeun = Array.isArray(series.heun) && series.heun.length > 0;
   const hasRk4 = Array.isArray(series.rk4) && series.rk4.length > 0;
 
+  const point = data[Math.min(cursor, data.length - 1)];
+  useEffect(() => { setCursor(0); setPlaying(false); }, [series]);
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setInterval(() => setCursor(previous => {
+      if (previous >= data.length - 1) return previous;
+      return previous + 1;
+    }), 200);
+    return () => window.clearInterval(timer);
+  }, [playing, data.length]);
+  useEffect(() => { if (cursor >= data.length - 1) setPlaying(false); }, [cursor, data.length]);
+  const methods = ['Exact', ...(hasEuler ? ['Euler'] : []), ...(hasHeun ? ['Heun'] : []), ...(hasRk4 ? ['RK4'] : [])];
+
   return (
     <div className="card card-pad">
       <div className="chart-head">
@@ -66,6 +83,17 @@ export function SeriesChart({ series, xLabel, yLabel, threshold, title, event, c
           <p className="small muted">{event ? <>Dose event at {fmtNum(event.time)} · {fmtNum(event.before)} → {fmtNum(event.after)} (exact curve)</> : 'MATLAB solver samples'}</p>
         </div>
       </div>
+      <div className="chart-tools">
+        <div className="method-toggles" aria-label="Visible methods">
+          {methods.map(method => <button type="button" key={method} aria-pressed={!hidden.includes(method)} onClick={() => setHidden(old => old.includes(method) ? old.filter(value => value !== method) : [...old, method])}>{method}</button>)}
+        </div>
+        <button type="button" className="btn-secondary" onClick={() => { if (!playing && cursor >= data.length - 1) setCursor(0); setPlaying(!playing); }}>{playing ? 'Pause' : '▶ Play samples'}</button>
+      </div>
+      {point && <div className="sample-player">
+        <label htmlFor={`sample-${title}`}>{xLabel}: <strong>{fmtNum(point.t)}</strong></label>
+        <input id={`sample-${title}`} aria-label="MATLAB sample position" type="range" min={0} max={data.length - 1} step={1} value={Math.min(cursor, data.length - 1)} onChange={event => { setPlaying(false); setCursor(Number(event.target.value)); }} />
+        <span>Exact: <strong>{fmtNum(point.exact)}</strong></span>
+      </div>}
       {(threshold != null || crossingTime != null) && (
         <p className="small chart-legend-note">
           {threshold != null && <span className="threshold-key">— — Threshold {fmtNum(threshold)} {yLabel.split('(')[1]?.replace(')', '') ?? ''}</span>}
@@ -96,10 +124,11 @@ export function SeriesChart({ series, xLabel, yLabel, threshold, title, event, c
               contentStyle={{ borderRadius: 8, borderColor: '#d7e3df', fontSize: 12 }}
             />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Line type="linear" dataKey="exact" name="Exact" stroke="#1f6f62" strokeWidth={2.2} dot={false} connectNulls />
-            {hasEuler ? <Line type="linear" dataKey="euler" name="Euler" stroke="#c98b2a" strokeWidth={1.5} dot={false} connectNulls /> : null}
-            {hasHeun ? <Line type="linear" dataKey="heun" name="Heun" stroke="#5a7fb8" strokeWidth={1.5} dot={false} connectNulls /> : null}
-            {hasRk4 ? <Line type="linear" dataKey="rk4" name="RK4" stroke="#7a5ea8" strokeWidth={1.5} dot={false} connectNulls /> : null}
+            {point && <ReferenceLine x={point.t} stroke="#17654e" strokeOpacity={0.65} />}
+            <Line type="linear" dataKey="exact" name="Exact" hide={hidden.includes("Exact")} stroke="#1f6f62" strokeWidth={2.2} dot={false} connectNulls />
+            {hasEuler ? <Line type="linear" dataKey="euler" name="Euler" hide={hidden.includes("Euler")} stroke="#c98b2a" strokeWidth={1.5} dot={false} connectNulls /> : null}
+            {hasHeun ? <Line type="linear" dataKey="heun" name="Heun" hide={hidden.includes("Heun")} stroke="#5a7fb8" strokeWidth={1.5} dot={false} connectNulls /> : null}
+            {hasRk4 ? <Line type="linear" dataKey="rk4" name="RK4" hide={hidden.includes("RK4")} stroke="#7a5ea8" strokeWidth={1.5} dot={false} connectNulls /> : null}
             {threshold !== null && threshold !== undefined ? (
               <ReferenceLine y={threshold as unknown as number} stroke="#b54a3c" strokeDasharray="6 4" ifOverflow="extendDomain" />
             ) : null}

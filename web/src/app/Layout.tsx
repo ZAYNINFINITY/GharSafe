@@ -75,7 +75,7 @@ export function Layout() {
 
       <div className="main">
         <header className="topbar">
-          <p className="topbar-title">Environmental Safety Instrument</p>
+          <p className="topbar-title">Numerical simulation dashboard</p>
           <div className="topbar-meta">
             <span className={`pill ${dataTone}`} aria-live="polite">{dataLabel}</span>
             <span className={`pill ${syncTone}`} aria-live="polite">{syncLabel}</span>
@@ -84,12 +84,12 @@ export function Layout() {
         </header>
         <main id="main-content" className="content" tabIndex={-1}>
           {(generatedAt || sync) && (
-            <div className="sync-strip" aria-label="MATLAB synchronization status">
+            <details className="sync-details"><summary>Export &amp; synchronization details</summary><div className="sync-strip" aria-label="MATLAB synchronization status">
               <div><span className="sync-key">MATLAB export</span><time dateTime={generatedAt ?? undefined}>{stamp(generatedAt)}</time></div>
               <div><span className="sync-key">Imported</span><time dateTime={sync?.lastSuccessAt ?? undefined}>{stamp(sync?.lastSuccessAt)}</time></div>
               <div><span className="sync-key">Watcher checked</span><time dateTime={sync?.checkedAt ?? undefined}>{stamp(sync?.checkedAt)}</time></div>
               {sync?.message && <div><span className="sync-key">Status</span>{sync.message}</div>}
-            </div>
+            </div></details>
           )}
           <Outlet />
           <footer className="footer-note">

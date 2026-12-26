@@ -1,13 +1,23 @@
-# GharSafe scenario films
-Reference: Lemo-Opuscar by Lemomo (LemoLab), [director and technique guides](https://github.com/lemomo-ai/lemo-opuscar) and Isometric People Scene / Scale Zoom Explainer. We use their general story-first, cutaway and deterministic-film principles, not their assets or demo code. Original educational illustrations; silent for live narration.
+# GharSafe household films
 
-Each film is exactly 30 s: hook (0–5), invisible mechanism (5–11), mathematical model (11–17), methods (17–24), MATLAB result handoff (24–30). Visuals are qualitative, not measured data or safety recommendations.
+These four fictional, 36-second miniature documentaries use a consistent original
+2D illustration style and one English narrator. They set up the household
+problem before revealing the numerical model. The visuals, dots, and preview
+curves are illustrative: they are not measurements, MATLAB exports, or safety
+advice. Real results are presented separately by the dashboard.
 
-| Film | Hook | Reveal | Model | Methods | Ending |
-|---|---|---|---|---|---|
-| Water | Family uses tank water | Underground tank, inflow/outflow and disinfectant decay | dV/dt = Qin − Qout; dR/dt = −kR | Euler, Heun, RK4; exact comparison and roots | volume/decay plots and threshold time in MATLAB |
-| Medication | A person takes a prescribed dose | Concentration falls; an extra bolus is a modelled jump | dC/dt = −kC; ΔC = dose/Vd | three ODE solvers, exact and roots | normal/extra-dose MATLAB curves |
-| Indoor CO | A fuel-burning heater in a room | Invisible source and ventilation | dC/dt = S − kC | ODE solvers; trapezoidal/Simpson of exact series; roots | concentration and integrated exposure |
-| Oil | Oil used repeatedly in kitchen | Heat cycles alter quality; colour is not a measurement | dQ/dt = −kQ (S = 0) | ODE solvers; trapezoidal/Simpson, roots | quality curve and cumulative quality index |
+| Film | Narrative | Model handoff |
+| --- | --- | --- |
+| Water | Amina fills her bottle before school; cooking and washing draw from the same reserve; residual chlorine changes unseen. | Volume balance and chlorine decay |
+| Medication | Bilal records his prescribed morning dose, watches time pass and considers a hypothetical additional dose. | Elimination and modeled dose jump; not dosing guidance |
+| CO | Hira's family gathers on a winter evening; the heater runs; conceptual dots reveal invisible CO. | Generation, removal, integrated exposure |
+| Oil | Sana cooks lunch and reuses the same oil at dinner; repeated reheating motivates the question of quality. | Illustrative decay index and accumulated value |
 
-All visual lines are illustrations, unscaled, and never exported as numerical results. No audio or stock materials. The same film can be paused, replayed, or made full-screen in standard browser video controls.
+Story scenes: 0–7, 7–14, 14–21 seconds. Model: 21–28 s. Dashboard handoff: 28–36 s.
+The WebVTT tracks contain the intended narration, timed to these scenes.
+`render.py` reconstructs the silent illustration intermediates in `story-render/`;
+set `GHARSAFE_STORY_OUT` to choose a different output directory. Final narrated
+MP4s and posters are checked into `public/stories/`. Private source voice files
+and generation state are not part of the repository. The dashboard plays each
+story muted on first visit (browser policy); Enable narration restarts it once
+with sound. Captions, replay and direct access to simulation results are provided.

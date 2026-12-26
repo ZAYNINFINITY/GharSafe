@@ -1,13 +1,15 @@
 """Original GharSafe explainer films; deterministic PIL drawings -> H.264.
 Run from web: python scripts/story-films/render.py [water medication co oil]
+Silent intermediate output is written to story-render (override GHARSAFE_STORY_OUT).
 Requires Pillow, FFmpeg, DejaVu Sans (or GHARSAFE_FONT_DIR).
 """
 from PIL import Image, ImageDraw, ImageFont
 from pathlib import Path
 import math, os, subprocess, sys
-W,H,FPS=960,540,24
+W,H,FPS=960,540,18
+DURATION=36
 ROOT=Path(__file__).resolve().parents[2]
-OUT=ROOT/'public'/'stories'
+OUT=Path(os.getenv('GHARSAFE_STORY_OUT',str(ROOT/'story-render')))
 OUT.mkdir(exist_ok=True)
 FONT=Path(os.getenv('GHARSAFE_FONT_DIR','/usr/share/fonts/truetype/dejavu'))
 fonts={}
@@ -174,6 +176,100 @@ def oil_scene(d,shot,p):
             text(d,xx,165,str(i+1),19,INK,True,'mm')
             if i<2:arrow(d,xx+32,165,xx+185,165,INK,3)
         text(d,480,397,'Repeated heating cycles (conceptual)',19,INK,True,'ma')
+def tag(d,x,y,name,detail):
+    rect(d,(x,y,x+220,y+53),CREAM,8)
+    text(d,x+12,y+6,name,17,INK,True)
+    text(d,x+12,y+29,detail,12,MUTED)
+
+def notebook(d,x,y,p,extra=False):
+    rect(d,(x,y,x+183,y+113),'#AA8067',9)
+    rect(d,(x+8,y+7,x+175,y+105),CREAM,4)
+    line(d,[(x+90,y+10),(x+90,y+102)],'#C9BFA8',2)
+    text(d,x+17,y+17,'DOSE LOG',11,INK,True)
+    for i in range(4):
+        line(d,[(x+18,y+42+i*14),(x+74,y+42+i*14)],'#D6CBB8',2)
+    text(d,x+100,y+20,'Morning',11,MUTED,True)
+    line(d,[(x+108,y+45),(x+140,y+45)],DARKBLUE,3)
+    if extra:
+        text(d,x+101,y+64,'What if?',11,ACCENT,True)
+        text(d,x+135,y+84,'?',16,ACCENT,True,'mm')
+
+def story_scene(d,id,shot,p):
+    if shot==0:
+        SCENES[id](d,0,p)
+        if id=='water':
+            # Amina's bottle under the courtyard tap.
+            rect(d,(677,287,702,327),'#A8D4DC',6,INK,2)
+            rect(d,(683,278,697,290),DARKBLUE,3)
+            person(d,790,404,.8,ACCENT,15)
+            tag(d,25,384,'Amina','Morning before school')
+        elif id=='medication':
+            notebook(d,60,156,p)
+            tag(d,590,393,'Bilal','Before breakfast')
+        elif id=='co':
+            person(d,535,392,.82,MINT,0)
+            person(d,574,391,.65,ACCENT,0)
+            tag(d,60,380,'Hira & family','A winter evening')
+        else:
+            tag(d,60,385,'Sana','Lunchtime')
+        return
+    if shot==1:
+        if id=='water':
+            # An actual household moment before revealing the tank.
+            floor(d);rect(d,(90,125,870,330),'#E2D6BD',12)
+            box3(d,145,255,310,85,35,'#A8B4A2','#FCF1D9','#869585')
+            box3(d,530,255,220,85,35,'#A8B4A2','#FCF1D9','#869585')
+            rect(d,(177,234,267,264),'#829C9B',8)
+            line(d,[(220,234),(220,203),(242,203),(242,224)],INK,8)
+            flow(d,242,224,242,257,p,BLUE,5)
+            person(d,350,395,1.1,ACCENT,12)
+            person(d,788,395,1.1,MINT,15)
+            rect(d,(560,233,686,261),INK,8)
+            d.ellipse((574,210,663,251),fill='#7D8E87',outline=INK,width=3)
+            for k in range(3):
+                x=590+k*22; y=190+3*math.sin(p*9+k)
+                line(d,[(x,210),(x+5,y),(x,y-18)],'#A79C86',3)
+            text(d,287,143,'Washing',18,INK,True,'mm')
+            text(d,635,143,'Cooking',18,INK,True,'mm')
+            tag(d,30,384,'Later that day','One shared reserve')
+        elif id=='medication':
+            # Same protagonist and diary, with the time advancing.
+            floor(d);box3(d,164,300,390,62,44,'#9FAF9F','#E1D9BB','#788E79')
+            notebook(d,225,170,p)
+            person(d,636,407,1.45,MINT,10*p)
+            clock(d,815,190,p)
+            tag(d,55,382,'Bilal','Hours pass')
+            capsule(d,480,268,.8)
+        elif id=='co':
+            SCENES[id](d,1,p)
+            person(d,535,392,.82,MINT,0)
+            person(d,574,391,.65,ACCENT,0)
+            tag(d,28,363,'The evening continues','Heater and air exchange')
+        else:
+            SCENES[id](d,0,p)
+            # A reused-oil container connects lunch with the evening meal.
+            rect(d,(114,185,163,263),'#BC8A43',8,INK,2)
+            rect(d,(121,171,156,187),INK,4)
+            text(d,140,225,'OIL',11,CREAM,True,'mm')
+            person(d,799,404,.95,ACCENT,12)
+            clock(d,850,167,p)
+            tag(d,60,385,'Dinner time','The same oil is reheated')
+        return
+    # Third act: the hidden mechanism, not a measured result.
+    if id=='water':
+        SCENES[id](d,1,p)
+        tag(d,55,384,'The hidden change','Residual chlorine decays')
+    elif id=='medication':
+        SCENES[id](d,1,.15+p*.84)
+        notebook(d,65,129,p,True)
+        text(d,480,129,'Hypothetical comparison',15,ACCENT,True,'ma')
+    elif id=='co':
+        SCENES[id](d,1,p)
+        text(d,480,124,'Illustrated gas particles',16,INK,True,'ma')
+    else:
+        SCENES[id](d,1,p)
+        text(d,480,128,'Appearance is not a quality test',17,INK,True,'ma')
+
 SCENES={'water':water_scene,'medication':med_scene,'co':co_scene,'oil':oil_scene}
 DATA={
 'water':{
@@ -280,7 +376,7 @@ def method_scene(d,id,p):
 def output_scene(d,id,p):
     accent=DATA[id]['accent']
     rect(d,(54,151,906,412),INK,15)
-    text(d,78,169,'MATLAB  /  NUMERICAL RESULTS',17,'#E2F0E1',True)
+    text(d,78,169,'MATLAB  /  RESULTS PREVIEW',17,'#E2F0E1',True)
     for i,title in enumerate(DATA[id]['out']):
         x=80+i*405
         rect(d,(x,203,x+386,359),CREAM,9)
@@ -291,7 +387,19 @@ def output_scene(d,id,p):
     text(d,307,378,'ERROR ANALYSIS',13,'#E2F0E1',True)
     text(d,525,378,'BISECTION  /  NEWTON–RAPHSON',13,'#E2F0E1',True)
     text(d,480,430,'Schematic preview  •  actual values appear in the MATLAB results below',15,MUTED,False,'ma')
-CUTS=[0,5,11,17,24,30]
+# Fictional household mini-documentaries: three narrative beats, then the model and results.
+STORY={
+'water':(['Amina fills her bottle','One tank serves the household','A change she cannot see','Two changing quantities','Explore the MATLAB results'],
+         ['Before school, Amina uses the household water supply.','Cooking and washing draw on the same reserve.','Residual chlorine decays while the water is stored.','Volume balance and chlorine decay are modeled separately.','Compare the exported curves and illustrative reference crossings.']),
+'medication':(['Bilal records his morning dose','The hours pass','What if another dose were added?','A model of decay and a jump','Explore the MATLAB results'],
+              ['Bilal writes down the time of a prescribed dose.','The modeled concentration falls between dose events.','The additional-dose curve is a hypothetical comparison only.','GharSafe models elimination and an instantaneous concentration jump.','Compare both MATLAB curves; this is not dosing advice.']),
+'co':(['Hira’s family gathers for warmth','The heater keeps running','The gas is not visible','Generation versus removal','Explore the MATLAB results'],
+      ['A winter evening indoors with a fuel-burning heater.','The model represents CO generation and removal by air exchange.','The drawn particles are illustrative, not observed measurements.','Estimate concentration over time and the accumulated exposure.','Explore the exported curve, integration and reference crossing.']),
+'oil':(['Sana cooks lunch','Dinner uses the same oil','What changes after reheating?','Represent quality as a model','Explore the MATLAB results'],
+       ['Sana keeps the leftover cooking oil for another meal.','Several cooking sessions expose the oil to repeated heating.','Colour alone cannot establish oil quality.','A simplified decay index represents the change in quality.','Explore the MATLAB result; this is not a food safety test.'])
+}
+CUTS=[0,7,14,21,28,36]
+
 def render(id,t):
     data=DATA[id]; accent=data['accent']
     shot=next((i for i in range(5) if t<CUTS[i+1]),4)
@@ -301,30 +409,29 @@ def render(id,t):
     rect(d,(0,0,W,8),accent)
     text(d,42,25,'GHARSAFE  /  '+data['name'],15,accent,True)
     text(d,918,25,f'{shot+1} / 5',15,MUTED,True,'ra')
-    text(d,42,58,data['titles'][shot],31,INK,True)
-    if shot<2:SCENES[id](d,shot,p)
-    elif shot==2:model_scene(d,id,p)
-    elif shot==3:method_scene(d,id,p)
+    text(d,42,58,STORY[id][0][shot],31,INK,True)
+    if shot<3:story_scene(d,id,shot,p)
+    elif shot==3:model_scene(d,id,p)
     else:output_scene(d,id,p)
     rect(d,(0,463,W,H),INK)
     rect(d,(42,478,47,513),accent)
-    text(d,61,482,data['caption'][shot],17,CREAM,False)
+    text(d,61,482,STORY[id][1][shot],17,CREAM,False)
     # timeline without real-world numeric data
     rect(d,(42,526,918,529),'#58706A')
-    rect(d,(42,526,42+876*t/30,529),accent)
+    rect(d,(42,526,42+876*t/DURATION,529),accent)
     return im
 def encode(id):
     path=OUT/(id+'.mp4')
-    cmd=['ffmpeg','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pixel_format','rgb24','-video_size',f'{W}x{H}','-framerate',str(FPS),'-i','-','-c:v','libx264','-preset','fast','-crf','29','-pix_fmt','yuv420p','-movflags','+faststart','-an',str(path)]
+    cmd=['ffmpeg','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pixel_format','rgb24','-video_size',f'{W}x{H}','-framerate',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','27','-pix_fmt','yuv420p','-movflags','+faststart','-an',str(path)]
     proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
     try:
-        for f in range(30*FPS):proc.stdin.write(render(id,f/FPS).tobytes())
+        for f in range(DURATION*FPS):proc.stdin.write(render(id,f/FPS).tobytes())
     finally:proc.stdin.close()
     if proc.wait():raise RuntimeError('ffmpeg failed')
     render(id,2.5).save(OUT/(id+'-poster.jpg'),quality=85,optimize=True)
     # Review contact sheet, outside shipped public files
     sheet=Image.new('RGB',(W*2,H*3),'#FFF')
-    for i,t in enumerate([2.5,8,14,20.5,27.5]):sheet.paste(render(id,t),((i%2)*W,(i//2)*H))
+    for i,t in enumerate([3.5,10.5,17.5,24.5,32]):sheet.paste(render(id,t),((i%2)*W,(i//2)*H))
     sheet.resize((1200,1012)).save('/tmp/gharsafe-'+id+'-sheet.jpg',quality=89)
     print(id,path.stat().st_size,flush=True)
 if __name__=='__main__':

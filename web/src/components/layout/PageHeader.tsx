@@ -9,10 +9,10 @@ export function PageHeader({ eyebrow, title, intro, note }: Props) {
           <h1>{title}</h1>
           <p>{intro}</p>
         </div>
-        <div className="page-header-note" aria-label="Context note">
+        {note && <div className="page-header-note" aria-label="Context note">
           <strong>GharSafe / MTH-307L</strong>
-          <span>{note ?? 'MATLAB computes. This interface presents.'}</span>
-        </div>
+          <span>{note}</span>
+        </div>}
       </div>
     </div>
   );

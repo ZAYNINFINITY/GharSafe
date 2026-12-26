@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import type { WaterScenario } from '../../contract/branded.generated';
 import { SeriesChart } from './SeriesChart';
 import { ErrorTable } from './ErrorTable';
@@ -37,7 +38,7 @@ function Submodel({ title, block }: { title: string; block: WaterScenario['submo
         <ErrorTable ode={block.errors} title={`${title} error summary`} />
       </div>
 
-      <div className="card card-pad">
+      {block.stepStudy.length > 0 && <div className="card card-pad">
         <h3>{title} step study</h3>
         <p className="small muted" style={{ marginBottom: 12 }}>MATLAB-exported step-size study. No browser recalculation.</p>
         <div className="table-wrap">
@@ -64,7 +65,7 @@ function Submodel({ title, block }: { title: string; block: WaterScenario['submo
             </tbody>
           </table>
         </div>
-      </div>
+      </div>}
 
       {(block.assumptions.length > 0 || block.limitations.length > 0 || block.interpretation) ? (
         <div className="grid-2">
@@ -85,10 +86,16 @@ function Submodel({ title, block }: { title: string; block: WaterScenario['submo
 }
 
 export function WaterResults({ scenario }: { scenario: WaterScenario }) {
+  const [params, setParams] = useSearchParams();
+  const second = params.get('case') === 'chlorine';
+  const setSecond = (value: boolean) => setParams(value ? { case: 'chlorine' } : {}, { replace: true });
   return (
     <div className="stack">
-      <Submodel title="Volume" block={scenario.submodels.volume} />
-      <Submodel title="Chlorine" block={scenario.submodels.chlorine} />
+      <div className="view-tabs" aria-label="Simulation case">
+        <button type="button" aria-pressed={!second} className={!second ? 'selected' : ''} onClick={() => setSecond(false)}>Tank volume</button>
+        <button type="button" aria-pressed={second} className={second ? 'selected' : ''} onClick={() => setSecond(true)}>Chlorine decay</button>
+      </div>
+      {second ? <Submodel title="Chlorine" block={scenario.submodels.chlorine} /> : <Submodel title="Volume" block={scenario.submodels.volume} />}
     </div>
   );
 }
