@@ -92,15 +92,15 @@ export function MedicationResults({ scenario }: { scenario: MedicationScenario }
   const setSecond = (value: boolean) => setParams(value ? { case: 'extra' } : {}, { replace: true });
   return (
     <div className="stack">
-      <div className="card card-pad">
-        <h3>Dose conversion</h3>
-        <p className="small muted">{scenario.doseConversionNote}</p>
-      </div>
       <div className="view-tabs" aria-label="Simulation case">
         <button type="button" aria-pressed={!second} className={!second ? 'selected' : ''} onClick={() => setSecond(false)}>Normal dose</button>
         <button type="button" aria-pressed={second} className={second ? 'selected' : ''} onClick={() => setSecond(true)}>Extra dose</button>
       </div>
       {second ? <RunBlock title="Extra-dose run" run={scenario.runs.extraDose} units={scenario.units} /> : <RunBlock title="Normal run" run={scenario.runs.normal} units={scenario.units} />}
+      <div className="card card-pad">
+        <h3>Dose conversion</h3>
+        <p className="small muted">{scenario.doseConversionNote}</p>
+      </div>
     </div>
   );
 }

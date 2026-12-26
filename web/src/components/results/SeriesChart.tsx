@@ -8,7 +8,7 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-  Legend,
+
 } from 'recharts';
 import type { Series, ContractNumber, EventCrossing } from '../../contract/branded.generated';
 import { fmtNum } from './format';
@@ -80,19 +80,19 @@ export function SeriesChart({ series, xLabel, yLabel, threshold, title, event, c
       <div className="chart-head">
         <div>
           <h3>{title}</h3>
-          <p className="small muted">{event ? <>Dose event at {fmtNum(event.time)} · {fmtNum(event.before)} → {fmtNum(event.after)} (exact curve)</> : 'MATLAB solver samples'}</p>
+          <p className="small muted">{event ? <>Dose event at {fmtNum(event.time)} · {fmtNum(event.before)} → {fmtNum(event.after)} (exact curve)</> : ''}</p>
         </div>
       </div>
       <div className="chart-tools">
         <div className="method-toggles" aria-label="Visible methods">
-          {methods.map(method => <button type="button" key={method} aria-pressed={!hidden.includes(method)} onClick={() => setHidden(old => old.includes(method) ? old.filter(value => value !== method) : [...old, method])}>{method}</button>)}
+          {methods.map(method => <button type="button" key={method} disabled={!hidden.includes(method) && hidden.length === methods.length - 1} data-method={method} aria-pressed={!hidden.includes(method)} onClick={() => setHidden(old => old.includes(method) ? old.filter(value => value !== method) : [...old, method])}>{method}</button>)}
         </div>
         <button type="button" className="btn-secondary" onClick={() => { if (!playing && cursor >= data.length - 1) setCursor(0); setPlaying(!playing); }}>{playing ? 'Pause' : '▶ Play samples'}</button>
       </div>
       {point && <div className="sample-player">
         <label htmlFor={`sample-${title}`}>{xLabel}: <strong>{fmtNum(point.t)}</strong></label>
         <input id={`sample-${title}`} aria-label="MATLAB sample position" type="range" min={0} max={data.length - 1} step={1} value={Math.min(cursor, data.length - 1)} onChange={event => { setPlaying(false); setCursor(Number(event.target.value)); }} />
-        <span>Exact: <strong>{fmtNum(point.exact)}</strong></span>
+        <span> {methods.filter(m=>!hidden.includes(m)).map(m=><span key={m} className="reading">{m} <strong>{fmtNum(point[m.toLowerCase() as keyof Point])}</strong></span>)}</span>
       </div>}
       {(threshold != null || crossingTime != null) && (
         <p className="small chart-legend-note">
@@ -123,12 +123,12 @@ export function SeriesChart({ series, xLabel, yLabel, threshold, title, event, c
               labelFormatter={(label) => `${xLabel}: ${fmtNum(label as number)}`}
               contentStyle={{ borderRadius: 8, borderColor: '#d7e3df', fontSize: 12 }}
             />
-            <Legend wrapperStyle={{ fontSize: 12 }} />
+
             {point && <ReferenceLine x={point.t} stroke="#17654e" strokeOpacity={0.65} />}
-            <Line type="linear" dataKey="exact" name="Exact" hide={hidden.includes("Exact")} stroke="#1f6f62" strokeWidth={2.2} dot={false} connectNulls />
-            {hasEuler ? <Line type="linear" dataKey="euler" name="Euler" hide={hidden.includes("Euler")} stroke="#c98b2a" strokeWidth={1.5} dot={false} connectNulls /> : null}
-            {hasHeun ? <Line type="linear" dataKey="heun" name="Heun" hide={hidden.includes("Heun")} stroke="#5a7fb8" strokeWidth={1.5} dot={false} connectNulls /> : null}
-            {hasRk4 ? <Line type="linear" dataKey="rk4" name="RK4" hide={hidden.includes("RK4")} stroke="#7a5ea8" strokeWidth={1.5} dot={false} connectNulls /> : null}
+            <Line type="linear" dataKey="exact" name="Exact" isAnimationActive={false} hide={hidden.includes("Exact")} stroke="#1f6f62" strokeWidth={2.2} dot={false} connectNulls />
+            {hasEuler ? <Line isAnimationActive={false} type="linear" dataKey="euler" name="Euler" hide={hidden.includes("Euler")} stroke="#c98b2a" strokeWidth={1.5} dot={false} connectNulls /> : null}
+            {hasHeun ? <Line isAnimationActive={false} type="linear" dataKey="heun" name="Heun" hide={hidden.includes("Heun")} stroke="#5a7fb8" strokeWidth={1.5} dot={false} connectNulls /> : null}
+            {hasRk4 ? <Line isAnimationActive={false} type="linear" dataKey="rk4" name="RK4" hide={hidden.includes("RK4")} stroke="#7a5ea8" strokeWidth={1.5} dot={false} connectNulls /> : null}
             {threshold !== null && threshold !== undefined ? (
               <ReferenceLine y={threshold as unknown as number} stroke="#b54a3c" strokeDasharray="6 4" ifOverflow="extendDomain" />
             ) : null}

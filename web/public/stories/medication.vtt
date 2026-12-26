@@ -1,17 +1,31 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:07.000 line:72%
-Bilal takes his prescribed medicine before breakfast and writes the time in his notebook.
+00:00:00.000 --> 00:00:03.000 line:76% size:93%
+Bilal takes his prescribed medicine before
 
-00:00:07.000 --> 00:00:14.000 line:72%
-As the day goes on, his modeled medicine concentration gradually falls, even though he cannot see it.
+00:00:03.000 --> 00:00:07.000 line:76% size:93%
+breakfast and writes the time in his notebook.
 
-00:00:14.000 --> 00:00:21.000 line:72%
-His notebook prompts a question: how would an additional dose change the curve? This is a hypothetical comparison.
+00:00:07.000 --> 00:00:10.706 line:76% size:93%
+As the day goes on, his modeled medicine concentration
 
-00:00:21.000 --> 00:00:28.000 line:72%
-GharSafe models that jump and the decay between events. No real dosing decision is being made.
+00:00:10.706 --> 00:00:14.000 line:76% size:93%
+gradually falls, even though he cannot see it.
 
-00:00:28.000 --> 00:00:36.000 line:72%
-Next, compare the normal and extra-dose curves calculated by MATLAB, including their illustrative limits.
+00:00:14.000 --> 00:00:17.500 line:76% size:93%
+His notebook prompts a question: how would an additional
 
+00:00:17.500 --> 00:00:21.000 line:76% size:93%
+dose change the curve? This is a hypothetical comparison.
+
+00:00:21.000 --> 00:00:24.938 line:76% size:93%
+GharSafe models that jump and the decay between events.
+
+00:00:24.938 --> 00:00:28.000 line:76% size:93%
+No real dosing decision is being made.
+
+00:00:28.000 --> 00:00:32.571 line:76% size:93%
+Next, compare the normal and extra-dose curves calculated
+
+00:00:32.571 --> 00:00:36.000 line:76% size:93%
+by MATLAB, including their illustrative limits.

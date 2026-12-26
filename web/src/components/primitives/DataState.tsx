@@ -2,26 +2,8 @@ import type { LoadState } from '../../data/LoadState';
 import { StatusBanner } from './StatusBanner';
 
 export function DataState({ state }: { state: LoadState }) {
-  if (state.status === 'loading') {
-    return (
-      <StatusBanner tone="info" title="Checking for genuine MATLAB export">
-        Looking for <code>web/public/data/results.json</code>. This interface only displays validated MATLAB-generated results.
-      </StatusBanner>
-    );
-  }
-  if (state.status === 'missing') {
-    return (
-      <StatusBanner tone="warn" title="No genuine MATLAB results are loaded">
-        {state.message}
-        <div style={{ marginTop: 10 }}>
-          The interface is in an honest unavailable state — no numerical values are fabricated, estimated, or substituted.
-        </div>
-        <div style={{ marginTop: 10 }} className="small muted">
-          Genuine path: MATLAB scenario computation <span aria-hidden="true">→</span> <code>exportResults.m</code> <span aria-hidden="true">→</span> <code>results.json</code> <span aria-hidden="true">→</span> schema validation <span aria-hidden="true">→</span> read-only display.
-        </div>
-      </StatusBanner>
-    );
-  }
+  if(state.status==='loading')return <p role="status">Loading MATLAB results…</p>;
+  if(state.status==='missing')return <StatusBanner tone="warn" title="Waiting for MATLAB">Run a scenario and check that MATLAB Drive is syncing.</StatusBanner>;
   if (state.status === 'invalid') {
     return (
       <StatusBanner tone="danger" title="results.json failed contract validation">

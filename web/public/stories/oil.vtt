@@ -1,17 +1,31 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:07.000 line:72%
-At lunchtime, Sana cooks for her family. Later, she keeps the leftover oil for another meal.
+00:00:00.000 --> 00:00:03.500 line:76% size:93%
+At lunchtime, Sana cooks for her family. Later,
 
-00:00:07.000 --> 00:00:14.000 line:72%
-When dinner comes, the same oil is heated again. This repeats over several cooking sessions.
+00:00:03.500 --> 00:00:07.000 line:76% size:93%
+she keeps the leftover oil for another meal.
 
-00:00:14.000 --> 00:00:21.000 line:72%
-Even if the oil looks similar, its properties can change. Colour alone cannot establish its quality.
+00:00:07.000 --> 00:00:11.200 line:76% size:93%
+When dinner comes, the same oil is heated again.
 
-00:00:21.000 --> 00:00:28.000 line:72%
-GharSafe represents that change with a simplified, declining quality index, then estimates its accumulated value.
+00:00:11.200 --> 00:00:14.000 line:76% size:93%
+This repeats over several cooking sessions.
 
-00:00:28.000 --> 00:00:36.000 line:72%
-See the MATLAB quality curve and its illustrative reference crossing. This is a model, not a food safety test.
+00:00:14.000 --> 00:00:18.375 line:76% size:93%
+Even if the oil looks similar, its properties can change.
 
+00:00:18.375 --> 00:00:21.000 line:76% size:93%
+Colour alone cannot establish its quality.
+
+00:00:21.000 --> 00:00:24.267 line:76% size:93%
+GharSafe represents that change with a simplified,
+
+00:00:24.267 --> 00:00:28.000 line:76% size:93%
+declining quality index, then estimates its accumulated value.
+
+00:00:28.000 --> 00:00:31.789 line:76% size:93%
+See the MATLAB quality curve and its illustrative reference
+
+00:00:31.789 --> 00:00:36.000 line:76% size:93%
+crossing. This is a model, not a food safety test.

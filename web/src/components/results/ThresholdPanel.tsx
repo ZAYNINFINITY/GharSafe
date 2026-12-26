@@ -13,7 +13,7 @@ export function ThresholdPanel({ threshold, title = 'Threshold & risk' }: { thre
       <div className="panel-head">
         <div>
           <h3>{title}</h3>
-          <p className="small muted">Risk is reported by MATLAB. The browser does not compare values.</p>
+
         </div>
         <span className={`pill ${statusTone}`}>{statusLabel}</span>
       </div>
