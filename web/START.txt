@@ -1,0 +1,5 @@
+GharSafe V2
+Double-click Start-GharSafe.bat to start the local dashboard and automatic watcher.
+MATLAB Online: cd('/MATLAB Drive/GharSafeV2/matlab'); GharSafe
+MATLAB Drive Connector must be signed in and running on Windows.
+See LIVE-DEMO.md for setup and verification.

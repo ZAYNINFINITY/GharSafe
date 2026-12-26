@@ -3,9 +3,10 @@ function summary = runAllTests()
 %
 %   summary = runAllTests()
 %
-%   Step 1 covers uniformGrid, calculateError and errorSummary. Later steps
-%   append their groups to the `groups` table below; keeping one entry point
-%   means the MATLAB Online check is always the same single command.
+%   Step 1 covers uniformGrid, calculateError and errorSummary; CP-1 adds
+%   root finding, integration and convergence order. Later steps append their
+%   groups to the `groups` table below; keeping one entry point means the
+%   MATLAB Online check is always the same single command.
 %
 %   OUTPUT
 %     summary.total   number of checks
@@ -18,8 +19,18 @@ fprintf('GharSafe test run | MATLAB %s | %s\n', version, ...
     char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')));
 
 groups = {
-    'uniformGrid',    @testUniformGrid;
-    'calculateError', @testCalculateError;
+    'uniformGrid',      @testUniformGrid;
+    'calculateError',   @testCalculateError;
+    'exportPipeline',   @testExportPipeline;
+    'solverFoundation', @testSolverFoundation;
+    'waterModule',      @testWaterModule;
+    'medicationModule', @testMedicationModule;
+    'rootFinding',      @testRootFinding;
+    'integration',      @testIntegration;
+    'convergenceOrder', @testConvergenceOrder;
+    'student2Modules',  @testStudent2Modules;
+    'applicationConfig', @testApplicationConfig;
+    'labManualFunctions', @testLabManualFunctions;
 };
 
 R = [];   % collected struct array, built on the first non-empty group
