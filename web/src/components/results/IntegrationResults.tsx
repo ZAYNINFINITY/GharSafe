@@ -19,7 +19,7 @@ export function IntegrationResults({ scenario, yName }: { scenario: IntegrationS
           <div className="metric"><div className="kpi-label">h (requested)</div><div className="kpi-value">{fmtNum(scenario.grid.hRequested)}</div></div>
           <div className="metric"><div className="kpi-label">h (effective)</div><div className="kpi-value">{fmtNum(scenario.grid.hEffective)}</div></div>
           <div className="metric"><div className="kpi-label">Steps</div><div className="kpi-value">{fmtNum(scenario.grid.steps)}</div></div>
-          <div className="metric"><div className="kpi-label">Units</div><div className="kpi-value" style={{ fontSize: '1.02rem', fontFamily: 'var(--sans)' }}>{scenario.units.state} / {scenario.units.time}</div></div>
+          <div className="metric"><div className="kpi-label">Units</div><div className="kpi-value" style={{ fontSize: '1.02rem', fontFamily: 'var(--sans)' }}>State: {scenario.units.state} · Time: {scenario.units.time}</div></div>
         </div>
       </div>
 
@@ -28,6 +28,7 @@ export function IntegrationResults({ scenario, yName }: { scenario: IntegrationS
         xLabel={`Time (${scenario.units.time})`}
         yLabel={`${yName} (${scenario.units.state})`}
         threshold={scenario.threshold.threshold}
+        crossingTime={scenario.threshold.firstRisk.time}
         title={`${yName} — reference curve`}
       />
 

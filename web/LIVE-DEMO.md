@@ -1,24 +1,19 @@
-# GharSafe live presentation (Windows)
+# GharSafe V2 live presentation (Windows)
 
-1. Keep MATLAB Online open. For automatic file delivery to Windows, install/sign in to MATLAB Drive Connector using the same account. Find the local synced copy of `GharSafe/matlab/results.json`.
-2. Double-click `web/Start-GharSafe.bat`. It asks for that local **source** file path. Accept the suggested path only if it is correct. The launcher installs missing web dependencies, starts a local watcher and Vite, and opens the dashboard.
-3. In MATLAB Online Command Window:
+1. Install MATLAB Drive Connector and sign in to the same MathWorks account as MATLAB Online. Leave the Connector running.
+2. Double-click `web/Start-GharSafe.bat`. It installs missing dependencies, starts the automatic watcher and opens the dashboard at http://127.0.0.1:4173.
+3. In MATLAB Online, run:
 
    ```matlab
-   cd('/MATLAB Drive/GharSafe/matlab');
-   GharSafe(fullfile(pwd,'results.json'));
+   cd('/MATLAB Drive/GharSafeV2/matlab');
+   GharSafe
    ```
 
-4. Run any menu option 1–5 successfully. The menu exports a complete snapshot; Drive Connector transfers it, the watcher validates it, and the dashboard polls for it without manually reloading. Cloud sync delay is separate from the local polling interval.
-5. Check the export timestamp and the imported timestamp. "MATLAB export synced" means the local source file passed contract validation and matches the displayed snapshot; it does not mean the MATLAB Online session is authenticated or running. Waiting/error/snapshot mode are not live success. An existing file can be an older export.
-6. Stop both processes with Ctrl+C in the launcher console.
+4. Select any menu option 1–5 with default or custom values. GharSafe automatically exports a complete snapshot. The Connector mirrors it to Windows; the worker validates and imports it; the browser polls automatically.
+5. Confirm that the displayed export timestamp and numerical values change after the run. Waiting, invalid export, and snapshot mode are not successful live sync. Connector transfer delay is separate from the local polling interval.
 
-Without Drive Connector, manually download the MATLAB export and replace the source file in a watched local folder. It will update when that file changes. An extracted project zip by itself is not a live connection. You can also start with an explicit source path from a Windows command prompt:
+The launcher automatically finds V2 in the standard MATLAB Drive folder (under the user's home or Documents). It follows the existing MATLAB menu's output location: `GharSafeV2/web/public/data/results.json` if the web data folder exists, otherwise `GharSafeV2/matlab/results.json`. It never silently imports the old local checkout's output folder. For nonstandard Connector installations, set `GHARSAFE_MATLAB_DRIVE` once to the actual synced drive root. No per-run copying, path entry or browser reload is needed after the Connector is configured.
 
-```bat
-Start-GharSafe.bat "D:\your-folder\matlab\results.json"
-```
+Ctrl+C stops the launcher. MATLAB computation is independent of the web server. The browser performs no numerical simulation. The local fixture tests do not prove that MATLAB Online is authenticated or that the actual Connector is syncing.
 
-For installed MATLAB, pass the actual watched local source path to GharSafe. Do not point the watcher at the bundled web snapshot. MATLAB numerical models and results remain the source of truth; browser demo inputs are separate and do not overwrite genuine results.
-
-Verification: `npm run build`, then `node scripts/test-live-sync.mjs`. The automated watcher test uses copies of an existing genuine export as fixtures; it does not initiate MATLAB Online.
+Verification: `npm run build`, then `node scripts/test-live-sync.mjs`.

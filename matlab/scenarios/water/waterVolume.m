@@ -4,15 +4,13 @@ function out = waterVolume(p, h)
 q = readWaterParams(p, {'V0', 'Qin', 'Qout', 'Vthreshold', 't0', 't1'});
 
 rate = q.Qin - q.Qout;
-f = @(t, V) rate;              % constant derivative; t is intentionally unused
+f = @(t, V) rate;
 tspan = [q.t0 q.t1];
 
 [tEuler, Xe, nSteps] = solveEuler(f, tspan, q.V0, h);
 [tHeun,  Xh]         = solveHeun(f, tspan, q.V0, h);
 [tRk4,   Xr]         = solveRK4(f, tspan, q.V0, h);
 
-% The three solvers share one validation/grid boundary. Assert it rather
-% than assume it, so a future edit cannot silently misalign the series.
 if ~isequal(tEuler, tHeun) || ~isequal(tEuler, tRk4)
     error('GharSafe:gridMismatch', 'Water solvers returned different grids.');
 end
@@ -36,8 +34,8 @@ cross = struct();
 cross.initialState = classifyInitial(q.V0, q.Vthreshold, q.direction);
 cross.initialRisk  = ~strcmp(cross.initialState, 'safe');
 cross.occurred     = false;
-cross.tStar        = NaN;      % NaN = no crossing; never a made-up number
-cross.direction    = '';       % '' when no crossing is recorded
+cross.tStar        = NaN;
+cross.direction    = '';
 cross.method       = 'analytic';
 cross.note = 'Closed-form crossing from the exact solution; no root finder used in this step.';
 
@@ -56,7 +54,6 @@ end
 
 out.crossing = cross;
 
-% Contract threshold block (Step 5b): uses root finders, not just analytic.
 fCross = @(tt) (q.V0 + rate * (tt - q.t0)) - q.Vthreshold;
 dfCross = @(tt) rate;
 out.threshold = resolveThreshold(fCross, dfCross, q.t0, q.t1, hEff, q.Vthreshold, q.direction, q.V0);

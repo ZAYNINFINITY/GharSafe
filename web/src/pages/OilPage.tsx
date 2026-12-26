@@ -4,10 +4,10 @@ export function OilPage() {
     id: 'oil',
     eyebrow: 'Scenario 4 · Fazeel',
     title: 'Cooking oil quality',
-    intro: 'Tracks cooking-oil degradation over repeated heating cycles to show when quality falls below a usable limit.',
-    context: 'Cooking oil degrades with repeated heating/use. A simple model estimates how quality drops over time or cycles.',
-    hazard: 'Oil quality can fall below an illustrative limit, signalling it should be replaced (educational model, not a lab test).',
-    model: 'Constant-source linear form / quality model dQ/dt = S - kQ as specified in the contract (including the defined k = 0 limit case).',
+    intro: 'Tracks cooking-oil quality over repeated heating cycles against an illustrative reference level.',
+    context: 'Cooking oil degrades with repeated heating and reuse. A simplified model estimates how quality drops over successive cycles.',
+    hazard: 'Oil quality can fall below the configured illustrative reference threshold (educational model, not a laboratory test).',
+    model: 'Quality-decay model dQ/dt = -k*Q (S = 0 in the reported MATLAB run), expressed in the contract as dQ/dt = S - kQ with a defined k = 0 limit case.',
     method: 'MATLAB evaluates the model and applies numerical integration (Trapezoidal / Simpson) and root finding as defined, with error analysis against the exact reference.',
   }} />;
 }

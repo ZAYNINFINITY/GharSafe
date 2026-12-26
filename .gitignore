@@ -17,3 +17,6 @@ diary*
 node_modules/
 dist/
 *.tsbuildinfo
+# Local watcher state (not a release artifact)
+.gharsafe-sync-status.json
+public/data/sync-status.json

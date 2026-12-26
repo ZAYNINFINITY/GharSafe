@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const files = {
   '/data/results.json': new URL('./public/data/results.json', import.meta.url),
-  '/data/sync-status.json': new URL('./.gharsafe-sync-status.json', import.meta.url),
+  '/data/sync-status.json': new URL('./public/data/sync-status.json', import.meta.url),
 };
 
 function liveResults(): Plugin {

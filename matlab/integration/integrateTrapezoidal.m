@@ -1,10 +1,9 @@
 function [AUC, nIntervals] = integrateTrapezoidal(t, X)
-% Composite trapezoidal rule: each area = h*(y1+y2)/2.
-% Validate the grid before summing actual interval widths.
+% Trapezoidal rule: each area = h*(y1+y2)/2.
 
 GRID_REL_TOL = 1e-9;
 
-% ---- 2. validate inputs -------------------------------------------------
+% check the inputs
 if nargin < 2
     error('GharSafe:invalidInput', 'integrateTrapezoidal needs t and X.');
 end
@@ -26,7 +25,7 @@ if any(~isfinite(t)) || any(~isfinite(X))
     error('GharSafe:invalidInput', 't and X must contain only finite values.');
 end
 
-% ---- 3. enforce a strict uniform, increasing grid ----------------------
+% check the grid is uniform and increasing
 spacing = diff(t);
 h = (t(end) - t(1)) / (n - 1);
 if h <= 0
@@ -39,7 +38,7 @@ if max(abs(spacing - h)) > gridTol
         max(abs(spacing - h)), gridTol);
 end
 
-% ---- 4. sum trapezoid areas with a simple loop -------------------------
+% add the trapezoid areas
 AUC = 0;
 for i = 1:(n - 1)
     AUC = AUC + 0.5 * spacing(i) * (X(i) + X(i + 1));

@@ -12,7 +12,7 @@ const fixture = await readFile(join(root, 'public/data/results.json'));
 const sandbox = await mkdtemp(join(tmpdir(), 'gharsafe-live-test-'));
 const source = join(sandbox, 'source.json');
 const dest = join(sandbox, 'public/data/results.json');
-const status = join(sandbox, '.gharsafe-sync-status.json');
+const status = join(sandbox, 'public/data/sync-status.json');
 let worker;
 async function waitFor(predicate) {
   for (let i = 0; i < 100; i++) {

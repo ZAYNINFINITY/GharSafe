@@ -1,20 +1,6 @@
 function th = resolveThreshold(f, df, t0, t1, hEff, threshold, direction, value0, breakTimes)
-%RESOLVETHRESHOLD  Build the contract threshold block (Step 5b).
-%
-%   th = resolveThreshold(f, df, t0, t1, hEff, threshold, direction, value0)
-%   th = resolveThreshold(..., breakTimes)
-%
-%   Single continuous-search implementation of contract section 5:
-%     - initial state/risk at t0
-%     - continuous crossing search strictly after t0
-%     - firstRisk precedence: initial -> risk-direction continuous -> no_crossing
-%
-%   breakTimes (optional) are discontinuities handled by the caller (for
-%   example, a medication bolus). They split the continuous search into
-%   intervals; a jump itself is never treated as a continuous root.
-%
-%   Root finding uses solveBisection and solveNewtonRaphson. A root is accepted
-%   only when it lies inside the bracket that produced the sign change.
+% Builds the threshold block: initial state, first crossing and first risk.
+% breakTimes (optional) are jump times, for example a medication dose.
 
 if nargin < 9
     breakTimes = [];
@@ -24,7 +10,7 @@ tol = 1e-9;
 maxIter = 50;
 thresholdTol = tol;
 
-% ---- initial block (contract 5.1 / 5.2) --------------------------------
+% initial state
 initState = classifyInitial(value0, threshold, direction);
 initRisk = ~strcmp(initState, 'safe');
 if initRisk
@@ -34,7 +20,7 @@ else
 end
 initial = struct('state', initState, 'risk', initRisk, 'tRisk', tRisk, 'source', 'initial');
 
-% ---- duplicate guard (contract 5.4) ------------------------------------
+% start the search after t0 if the value starts on the threshold
 searchStart = t0;
 if abs(value0 - threshold) <= thresholdTol
     searchStart = t0 + hEff;
@@ -43,10 +29,10 @@ if searchStart < t0
     searchStart = t0;
 end
 
-% ---- continuous search on (t0, t1] -------------------------------------
+% search for the crossing
 continuous = findContinuousCrossing(f, df, searchStart, t1, hEff, tol, maxIter, breakTimes);
 
-% ---- future block (direction-agnostic crossing) -------------------------
+% future block
 if strcmp(continuous.status, 'found')
     futureSource = 'continuous';
 else
@@ -56,8 +42,7 @@ future = struct('status', continuous.status, 'tStar', continuous.tStar, ...
     'crossingDir', continuous.crossingDir, 'source', futureSource, ...
     'continuous', continuous, 'event', []);
 
-% ---- firstRisk precedence (contract 5.5) -------------------------------
-% Event crossings are added by the scenario caller after this shared block.
+% first risk: initial, then crossing in the risk direction
 if initRisk
     firstRisk = struct('status', 'initial', 'time', 0, 'source', 'initial');
 elseif strcmp(continuous.status, 'found') && isRiskDirection(continuous.crossingDir, direction)
@@ -71,7 +56,7 @@ th = struct('threshold', threshold, 'value0', value0, 'direction', direction, ..
 end
 
 function out = findContinuousCrossing(f, df, searchStart, t1, hEff, tol, maxIter, breakTimes)
-%FINDCONTINUOUSCROSSING  Find first continuous crossing after searchStart.
+% Finds the first crossing after searchStart.
 out = struct();
 out.status = 'no_crossing';
 out.tStar = [];
@@ -91,8 +76,7 @@ edges = [searchStart, unique(breaks(:).'), t1];
 for intervalIndex = 1:numel(edges)-1
     a = edges(intervalIndex);
     b = edges(intervalIndex+1);
-    % The right edge of every interval except the last is a caller-owned
-    % discontinuity. Do not evaluate the jumped value on the left side.
+    % the right edge of a break interval is a jump, so it is skipped
     skipRightEdge = intervalIndex < numel(edges)-1;
     span = b - a;
     if span <= 0
@@ -225,7 +209,7 @@ end
 end
 
 function ok = rootInBracket(t, a, b)
-%ROOTINBRACKET  Reject roots that escaped the bracket that produced them.
+% Checks that the root is inside its bracket.
 ok = isFiniteScalar(t) && t >= a && t <= b;
 end
 

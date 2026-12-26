@@ -49,5 +49,6 @@ export function parseResults(raw: unknown): Results {
   }
 
   // Controlled brand assertion: the checks above are the only way to reach it.
-  return raw as Results;
+  // Return the normalized value that was validated, never the un-normalized input.
+  return input as unknown as Results;
 }

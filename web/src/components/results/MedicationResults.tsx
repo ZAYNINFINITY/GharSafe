@@ -7,16 +7,13 @@ import { fmtNum } from './format';
 function RunBlock({ title, run, units }: { title: string; run: MedicationRun; units: MedicationScenario['units'] }) {
   return (
     <div className="stack">
-      <div className="card card-pad">
-        <h3>{title}</h3>
-        <p className="small muted">Dose events and concentration response as exported by MATLAB.</p>
-      </div>
-
       <SeriesChart
         series={run.series}
+        event={run.threshold.future.event}
         xLabel={`Time (${units.time})`}
         yLabel={`Concentration (${units.concentration})`}
         threshold={run.threshold.threshold}
+        crossingTime={run.threshold.firstRisk.time}
         title={`${title} — concentration over time`}
       />
 
@@ -92,13 +89,8 @@ export function MedicationResults({ scenario }: { scenario: MedicationScenario }
   return (
     <div className="stack">
       <div className="card card-pad">
-        <div className="panel-head">
-          <div>
-            <h3>Medication scenario (MATLAB export)</h3>
-            <p className="small muted">{scenario.doseConversionNote}</p>
-          </div>
-          <span className={`pill ${scenario.status === 'actual' ? 'ok' : scenario.status === 'sample' ? 'warn' : 'neutral'}`}>{scenario.status}</span>
-        </div>
+        <h3>Dose conversion</h3>
+        <p className="small muted">{scenario.doseConversionNote}</p>
       </div>
       <RunBlock title="Normal run" run={scenario.runs.normal} units={scenario.units} />
       <RunBlock title="Extra-dose run" run={scenario.runs.extraDose} units={scenario.units} />

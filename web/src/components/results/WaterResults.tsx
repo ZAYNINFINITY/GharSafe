@@ -13,7 +13,7 @@ function Submodel({ title, block }: { title: string; block: WaterScenario['submo
             <h3>{title}</h3>
             <p className="small muted">{block.model}</p>
           </div>
-          <span className="pill neutral">units: {block.units.state} / {block.units.time}</span>
+          <span className="pill neutral">State: {block.units.state} · Time: {block.units.time}</span>
         </div>
         <div className="grid-4" style={{ marginTop: 14 }}>
           <div className="metric"><div className="kpi-label">h (requested)</div><div className="kpi-value">{fmtNum(block.grid.hRequested)}</div></div>
@@ -28,6 +28,7 @@ function Submodel({ title, block }: { title: string; block: WaterScenario['submo
         xLabel={`Time (${block.units.time})`}
         yLabel={`${title} (${block.units.state})`}
         threshold={block.threshold.threshold}
+        crossingTime={block.threshold.firstRisk.time}
         title={`${title} — numerical vs exact`}
       />
 
@@ -86,15 +87,6 @@ function Submodel({ title, block }: { title: string; block: WaterScenario['submo
 export function WaterResults({ scenario }: { scenario: WaterScenario }) {
   return (
     <div className="stack">
-      <div className="card card-pad">
-        <div className="panel-head">
-          <div>
-            <h3>Water scenario (MATLAB export)</h3>
-            <p className="small muted">Two submodels reported independently, as defined by the contract.</p>
-          </div>
-          <span className={`pill ${scenario.status === 'actual' ? 'ok' : scenario.status === 'sample' ? 'warn' : 'neutral'}`}>{scenario.status}</span>
-        </div>
-      </div>
       <Submodel title="Volume" block={scenario.submodels.volume} />
       <Submodel title="Chlorine" block={scenario.submodels.chlorine} />
     </div>

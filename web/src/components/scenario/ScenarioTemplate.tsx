@@ -1,9 +1,8 @@
-import type { ReactNode } from 'react';
 import { PageHeader } from '../layout/PageHeader';
 import { DataState } from '../primitives/DataState';
+import { DisclaimerNote } from '../primitives/DisclaimerNote';
 import { StatusBanner } from '../primitives/StatusBanner';
 import { useResults } from '../../data/ResultsContext';
-import { ScenarioVisual } from './ScenarioVisual';
 import { ScenarioResults } from '../results/ScenarioResults';
 
 export type ScenarioConfig = {
@@ -15,8 +14,6 @@ export type ScenarioConfig = {
   hazard: string;
   model: string;
   method: string;
-  /** Optional illustrative demo preview (Phase C). Must not contain genuine MATLAB results. */
-  demoPreview?: ReactNode;
 };
 
 function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
@@ -45,63 +42,43 @@ export function ScenarioTemplate({ cfg }: { cfg: ScenarioConfig }) {
       <div className="stack">
         <DataState state={state} />
 
-        <Section title="1. Scenario story">
-          <ScenarioVisual id={cfg.id} />
-        </Section>
-
-        <Section title="2. Scenario context" subtitle="Real-world situation and why this matters.">
-          <div className="card card-pad"><p>{cfg.context}</p></div>
-        </Section>
-
-        <Section title="3. Hazard & mathematical model" subtitle="What can go wrong, and how the model represents it.">
+        <Section title="Model and numerical method" subtitle="Governing equation, household context and the MATLAB algorithms applied to it.">
           <div className="grid-2">
-            <div className="card card-pad"><h3>Hazard</h3><p>{cfg.hazard}</p></div>
-            <div className="card card-pad"><h3>Model</h3><p>{cfg.model}</p></div>
+            <div className="card card-pad">
+              <h3>Model</h3>
+              <p className="case-model mono">{cfg.model}</p>
+              <p style={{ marginTop: 10 }}>{cfg.context}</p>
+            </div>
+            <div className="card card-pad">
+              <h3>Method and threshold</h3>
+              <p>{cfg.method}</p>
+              <p style={{ marginTop: 10 }}>{cfg.hazard}</p>
+            </div>
           </div>
         </Section>
 
-        <Section title="4. Numerical method" subtitle="Course methods used by MATLAB for this scenario.">
-          <div className="card card-pad"><p>{cfg.method}</p></div>
-        </Section>
-
-        {cfg.demoPreview ? (
-          <Section
-            title="4a. Interactive demo preview (illustrative)"
-            subtitle="Interface preview only. Not MATLAB-generated and not validated by results.json."
-          >
-            {cfg.demoPreview}
-          </Section>
-        ) : null}
-
-        <Section title="5. MATLAB results & visualizations" subtitle="Read-only presentation of MATLAB-generated output.">
+        <Section title="MATLAB results" subtitle="Read-only presentation of validated MATLAB-generated values, curves and error comparisons.">
           {!ready ? (
             <div className="card card-pad">
               <StatusBanner tone="warn" title="Results unavailable">
                 Charts and tables will appear here when a genuine MATLAB-generated <code>results.json</code> is provided. The web app will not compute or invent values.
               </StatusBanner>
-              <div className="grid-3" style={{ marginTop: 16 }}>
-                <div className="card card-pad"><div className="kpi-label">Scenario status</div><div className="kpi-value">—</div><div className="kpi-note">Awaiting MATLAB export</div></div>
-                <div className="card card-pad"><div className="kpi-label">Threshold / risk</div><div className="kpi-value">—</div><div className="kpi-note">No fabricated threshold</div></div>
-                <div className="card card-pad"><div className="kpi-label">Numerical output</div><div className="kpi-value">—</div><div className="kpi-note">Table/chart placeholders only</div></div>
-              </div>
             </div>
           ) : (
             <ScenarioResults id={cfg.id} data={ready} />
           )}
         </Section>
 
-        <Section title="6. Risk interpretation & preventive guidance" subtitle="Plain-language meaning of the MATLAB result.">
+        <Section title="Interpretation, assumptions and limitations">
           <div className="card card-pad">
+            <h3>Risk interpretation</h3>
             {!ready ? (
               <p className="muted">Risk interpretation will be shown after MATLAB results are loaded. No risk label is guessed in advance.</p>
             ) : (
               <p>{scenario?.interpretation || 'No interpretation was provided in the MATLAB export.'}</p>
             )}
           </div>
-        </Section>
-
-        <Section title="7. Assumptions & limitations" subtitle="Academic honesty: what the model simplifies.">
-          <div className="grid-2">
+          <div className="grid-2" style={{ marginTop: 20 }}>
             <div className="card card-pad">
               <h3>Assumptions</h3>
               {ready && Array.isArray(scenario?.assumptions) && scenario.assumptions.length ? (
@@ -116,6 +93,11 @@ export function ScenarioTemplate({ cfg }: { cfg: ScenarioConfig }) {
             </div>
           </div>
         </Section>
+        <DisclaimerNote
+          text={ready
+            ? ready.meta.disclaimer
+            : 'GharSafe is an academic numerical-computing simulation with illustrative parameters; it is not for real-world safety, medical, or engineering decisions.'}
+        />
       </div>
     </div>
   );

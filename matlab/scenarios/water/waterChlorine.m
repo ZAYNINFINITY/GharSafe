@@ -62,7 +62,6 @@ end
 
 out.crossing = cross;
 
-% Contract threshold block (Step 5b): uses root finders, not just analytic.
 fCross = @(tt) q.R0 * exp(-q.k * (tt - q.t0)) - q.Rthreshold;
 dfCross = @(tt) -q.k * q.R0 * exp(-q.k * (tt - q.t0));
 out.threshold = resolveThreshold(fCross, dfCross, q.t0, q.t1, hEff, q.Rthreshold, q.direction, q.R0);

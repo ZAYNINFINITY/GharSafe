@@ -1,15 +1,5 @@
 function [AUC, nIntervals, adjusted] = exposure(t, X, method)
-%EXPOSURE Compute cumulative exposure (area under X(t)) numerically.
-%
-% Inputs:
-%   t      - time vector (uniform spacing assumed)
-%   X      - value vector
-%   method - 'trapz' | 'simpson'
-%
-% Outputs:
-%   AUC        - estimated area under curve
-%   nIntervals - number of intervals used
-%   adjusted   - true when Simpson's rule drops the final odd interval
+% Area under X(t) by method 'trapz' or 'simpson'. adjusted is true when Simpson drops the last interval.
 
 if nargin ~= 3 || ~ischar(method) && ~(isstring(method) && isscalar(method))
     error('GharSafe:invalidInput', 'exposure needs t, X, and a supported method.');

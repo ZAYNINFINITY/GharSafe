@@ -8,6 +8,7 @@ export type SyncStatus = {
   generatedAt: string | null;
   lastSuccessAt: string | null;
   checkedAt: string;
+  sourcePath?: string;
 };
 
 const Ctx = createContext<{ state: LoadState; sync: SyncStatus | null; reload: () => void } | null>(null);
@@ -46,7 +47,16 @@ export function ResultsProvider({ children }: { children: React.ReactNode }) {
         }
         const text = await res.text();
         if (cancelled) return;
-        if (text === lastText.current) return;
+        if (text === lastText.current) {
+          // A previously rejected export was replaced by the last known valid one.
+          if (state.status !== 'ready') {
+            try {
+              const restored = parseResults(JSON.parse(text));
+              if (!cancelled) setState({ status: 'ready', data: restored, source: '/data/results.json' });
+            } catch { /* keep current error state */ }
+          }
+          return;
+        }
         lastText.current = null;
         if (text.trimStart().startsWith('<')) {
           if (!cancelled) lastText.current = null;

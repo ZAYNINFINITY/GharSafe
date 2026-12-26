@@ -1,73 +1,78 @@
+import type { ThresholdBlock } from '../contract/branded.generated';
+import { Link } from 'react-router-dom';
 import { PageHeader } from '../components/layout/PageHeader';
 import { DataState } from '../components/primitives/DataState';
 import { useResults } from '../data/ResultsContext';
+import { fmtNum } from '../components/results/format';
 
-const scenarios = [
-  { id: 'water', name: 'Water safety', owner: 'Zain', focus: 'Volume + chlorine submodels' },
-  { id: 'medication', name: 'Medication', owner: 'Zain', focus: 'Bolus elimination / dose event' },
-  { id: 'co', name: 'Indoor CO', owner: 'Fazeel', focus: 'Constant-source accumulation' },
-  { id: 'oil', name: 'Cooking oil', owner: 'Fazeel', focus: 'Quality / contamination model' },
-] as const;
+type CaseCard = {
+  route: string;
+  name: string;
+  model: string;
+  threshold: ThresholdBlock;
+  timeUnit: string;
+  stateUnit: string;
+};
 
 export function DashboardPage() {
   const { state } = useResults();
   const data = state.status === 'ready' ? state.data : null;
-  const meta = data?.meta;
+  const s = data?.scenarios;
+  const cards: CaseCard[] = s ? [
+    { route: '/water', name: 'Tank volume', model: s.water.submodels.volume.model,
+      threshold: s.water.submodels.volume.threshold,
+      timeUnit: s.water.submodels.volume.units.time, stateUnit: s.water.submodels.volume.units.state },
+    { route: '/water', name: 'Residual chlorine', model: s.water.submodels.chlorine.model,
+      threshold: s.water.submodels.chlorine.threshold,
+      timeUnit: s.water.submodels.chlorine.units.time, stateUnit: s.water.submodels.chlorine.units.state },
+    { route: '/medication', name: 'Normal dose', model: 'dC/dt = -kC',
+      threshold: s.medication.runs.normal.threshold,
+      timeUnit: s.medication.units.time, stateUnit: s.medication.units.concentration },
+    { route: '/medication', name: 'Extra dose', model: 'dC/dt = -kC + dose event',
+      threshold: s.medication.runs.extraDose.threshold,
+      timeUnit: s.medication.units.time, stateUnit: s.medication.units.concentration },
+    { route: '/co', name: 'Indoor CO', model: s.co.model,
+      threshold: s.co.threshold, timeUnit: s.co.units.time, stateUnit: s.co.units.state },
+    { route: '/oil', name: 'Cooking oil', model: s.oil.model,
+      threshold: s.oil.threshold, timeUnit: s.oil.units.time, stateUnit: s.oil.units.state },
+  ] : [];
 
   return (
-    <div>
+    <div className="stack">
       <PageHeader
-        eyebrow="Overview"
-        title="Household safety, explained with numbers"
-        intro="GharSafe turns MATLAB numerical methods into clear, scenario-based safety insights. This dashboard is a presentation layer: every numerical value comes from MATLAB-generated results.json."
+        eyebrow="GharSafe · MATLAB numerical engine"
+        title="Six household simulation cases, one validated MATLAB export"
+        intro="Four scenarios cover water, medication, indoor carbon monoxide and cooking oil. Each card shows the governing model from the MATLAB export and the first time the trajectory reaches its illustrative threshold."
       />
-
-      <div className="stack">
-        <DataState state={state} />
-
-        <section className="section">
-          <div className="section-head"><div><h2>Provenance</h2><p>Where the numbers come from (no hidden computation).</p></div></div>
-          <div className="card card-pad">
-            <div className="provenance">
-              <div className="prov-item"><div className="prov-label">Source</div><div className="prov-value">{data ? <>MATLAB export (<span className="mono">results.json</span>)</> : 'No export loaded'}</div></div>
-              <div className="prov-item"><div className="prov-label">Generated at</div><div className="prov-value mono">{meta?.generatedAt ?? '—'}</div></div>
-              <div className="prov-item"><div className="prov-label">MATLAB version</div><div className="prov-value mono">{meta?.matlabVersion ?? '—'}</div></div>
-              <div className="prov-item"><div className="prov-label">Schema</div><div className="prov-value mono">{meta?.schemaVersion ?? 'v2.1 (expected)'}</div></div>
+      <DataState state={state} />
+      {data && (
+        <div className="card card-pad method-strip">
+          <div>
+            <span className="kpi-label">Numerical methods</span>
+            <p>Euler · Heun (RK2) · RK4 · Bisection · Newton-Raphson · Trapezoidal · Simpson 1/3</p>
+          </div>
+          <div>
+            <span className="kpi-label">Export provenance</span>
+            <p className="mono small">{data.meta.generatedBy} · {data.meta.matlabVersion} · schema {data.meta.schemaVersion}</p>
+          </div>
+        </div>
+      )}
+      <div className="grid-3">
+        {cards.map(({ route, name, model, threshold: t, timeUnit, stateUnit }) => (
+          <Link key={name} className="card card-pad run-link" to={route}>
+            <span className="case-name">{name}</span>
+            <span className="case-model mono">{model}</span>
+            <div className="kpi-value">
+              {t.firstRisk.time == null
+                ? t.firstRisk.status.replace(/_/g, ' ')
+                : <>{fmtNum(t.firstRisk.time)} {timeUnit}</>}
             </div>
-            <div className="divider" style={{ margin: '14px 0' }} />
-            <p className="small muted" style={{ margin: 0 }}>
-              <strong>Disclaimer:</strong> {meta?.disclaimer ?? 'Awaiting MATLAB-generated metadata. This interface will not display fabricated numerical results.'}
-            </p>
-          </div>
-        </section>
-
-        <section className="section">
-          <div className="section-head"><div><h2>Scenario status</h2><p>Four household models. Numerical outputs appear only when MATLAB exports them.</p></div></div>
-          <div className="grid-4">
-            {scenarios.map((s) => {
-              const status = data?.scenarios[s.id].status ?? 'not loaded';
-              return (
-                <div className="card card-pad" key={s.id}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start' }}>
-                    <h3 style={{ margin: 0 }}>{s.name}</h3>
-                    <span className={`pill ${status === 'actual' ? 'ok' : status === 'sample' ? 'warn' : 'neutral'}`}>{status}</span>
-                  </div>
-                  <p style={{ marginTop: 8 }}>{s.focus}</p>
-                  <div className="kpi-note" style={{ marginTop: 12 }}>Owner: {s.owner}</div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="section">
-          <div className="section-head"><div><h2>What this dashboard will show</h2><p>Presentation-only views, wired to the MATLAB data contract.</p></div></div>
-          <div className="grid-3">
-            <div className="card card-pad"><h3>Risk summaries</h3><p>Threshold direction, initial state, and first-risk timing — displayed from MATLAB output, never inferred by the browser.</p></div>
-            <div className="card card-pad"><h3>Method comparison</h3><p>Euler / Heun / RK4 and Trapezoidal / Simpson results side by side, with MATLAB-computed error metrics.</p></div>
-            <div className="card card-pad"><h3>Visual explanation</h3><p>Scenario stories and charts that make the numerical result understandable for a non-specialist reader.</p></div>
-          </div>
-        </section>
+            <div className="small muted">
+              {t.firstRisk.source === 'event' ? 'Dose event · ' : ''}Risk {t.direction} {fmtNum(t.threshold)} {stateUnit}
+            </div>
+            <strong>View curves &amp; numerical comparison →</strong>
+          </Link>
+        ))}
       </div>
     </div>
   );

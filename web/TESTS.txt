@@ -1,0 +1,17 @@
+Web integration checks · 26 December 2026
+
+Source files retrieved from ZAYNINFINITY/GharSafe webapp. Installed dependencies from package.json with a new lockfile. No local Windows files were accessed.
+Snapshot exported by MATLAB on 19 December 2026 at 07:50:56 UTC.
+The supplied console log agrees with the six exported first-risk times at printed precision.
+Water volume 10 h, chlorine 13.862944 h, medication normal 8.0471896 h,
+extra dose event 6 h, CO 4.5783597 min, oil 46.209812 cycles.
+
+Chromium + Vite + Node watcher, using a disposable copy of the snapshot.
+Observed synced, invalid JSON with six retained dashboard cards, missing file wait,
+automatic refresh after changing the timestamp in a test copy, then restoration.
+Dashboard and four routes rendered at 1366 px. Mobile overflow on Water and
+Medication was fixed and narrow layouts retested. The final change adds threshold
+units to overview cards. Use npm run build for static checks.
+
+No fresh MATLAB execution, MATLAB Online login, or MATLAB Drive transfer was tested.
+Vite's large JS chunk warning remains. Live status requires the Vite dev server.

@@ -1,25 +1,26 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, resolve, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { findMatlabSource } from './find-matlab-source.mjs';
 
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const validatorPath = resolve(webRoot, 'scripts/check-results.mjs');
 const destinationPath = resolve(webRoot, 'public/data/results.json');
-const statusPath = resolve(webRoot, '.gharsafe-sync-status.json');
+const previewPath = resolve(webRoot, 'dist/data/results.json');
+// Served to the browser by Vite dev/preview so the UI can show real watcher state.
+const statusPath = resolve(webRoot, 'public/data/sync-status.json');
+const previewStatusPath = resolve(webRoot, 'dist/data/sync-status.json');
 const sourceArgument = process.argv[2];
 const watchMode = process.argv.slice(3).includes('--watch');
 if (!sourceArgument) {
   console.error('Usage: npm run sync-matlab-results -- <MATLAB results.json path> [--watch]');
   process.exit(2);
 }
-const sourcePath = resolve(sourceArgument);
-if (sourcePath.toLowerCase() === destinationPath.toLowerCase()) {
-  console.error('Source and destination must be different files.');
-  process.exit(2);
-}
+let sourcePath = sourceArgument === '--auto' ? findMatlabSource() : resolve(sourceArgument);
 let lastHash = '', generatedAt = null, lastSuccessAt = null, lastState = '';
 const hashOf = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
@@ -35,6 +36,10 @@ async function atomicWrite(path, contents) {
 }
 
 async function syncOnce() {
+  if (sourceArgument === '--auto') sourcePath = findMatlabSource();
+  if (sourcePath.toLowerCase() === destinationPath.toLowerCase()) {
+    throw new Error('MATLAB source must be separate from the web snapshot.');
+  }
   const before = await stat(sourcePath);
   const contents = await readFile(sourcePath);
   const after = await stat(sourcePath);
@@ -59,6 +64,8 @@ async function syncOnce() {
   }
   const data = JSON.parse(contents.toString('utf8'));
   await atomicWrite(destinationPath, contents);
+  // Keep the production preview build in sync without a manual rebuild.
+  if (existsSync(resolve(webRoot, 'dist'))) await atomicWrite(previewPath, contents);
   lastHash = hash;
   generatedAt = data.meta.generatedAt;
   lastSuccessAt = new Date().toISOString();
@@ -76,9 +83,11 @@ async function check() {
     if (!watchMode) throw error;
   }
   if (watchMode) {
-    await atomicWrite(statusPath, JSON.stringify({
+    const status = JSON.stringify({
       state, message, generatedAt, lastSuccessAt, checkedAt: new Date().toISOString(),
-    }));
+    });
+    await atomicWrite(statusPath, status);
+    if (existsSync(resolve(webRoot, 'dist'))) await atomicWrite(previewStatusPath, status);
   }
   lastState = state;
 }
