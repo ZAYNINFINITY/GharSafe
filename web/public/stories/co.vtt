@@ -1,17 +1,31 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:07.000 line:72%
-On a winter evening, Hira and her family gather in a room warmed by a fuel-burning heater.
+00:00:00.000 --> 00:00:03.706 line:76% size:93%
+On a winter evening, Hira and her family gather
 
-00:00:07.000 --> 00:00:14.000 line:72%
-As the hours pass, the heater can add carbon monoxide to the room, and air exchange removes some.
+00:00:03.706 --> 00:00:07.000 line:76% size:93%
+in a room warmed by a fuel-burning heater.
 
-00:00:14.000 --> 00:00:21.000 line:72%
-The family cannot judge the concentration just by looking. The model follows the balance of generation and removal.
+00:00:07.000 --> 00:00:10.500 line:76% size:93%
+As the hours pass, the heater can add carbon
 
-00:00:21.000 --> 00:00:28.000 line:72%
-GharSafe estimates how concentration changes and the accumulated exposure over the modeled period.
+00:00:10.500 --> 00:00:14.000 line:76% size:93%
+monoxide to the room, and air exchange removes some.
 
-00:00:28.000 --> 00:00:36.000 line:72%
-Now explore the MATLAB concentration curve, integrated exposure, and illustrative threshold crossing.
+00:00:14.000 --> 00:00:17.500 line:76% size:93%
+The family cannot judge the concentration just by looking.
 
+00:00:17.500 --> 00:00:21.000 line:76% size:93%
+The model follows the balance of generation and removal.
+
+00:00:21.000 --> 00:00:24.231 line:76% size:93%
+GharSafe estimates how concentration changes and
+
+00:00:24.231 --> 00:00:28.000 line:76% size:93%
+the accumulated exposure over the modeled period.
+
+00:00:28.000 --> 00:00:32.000 line:76% size:93%
+Now explore the MATLAB concentration curve,
+
+00:00:32.000 --> 00:00:36.000 line:76% size:93%
+integrated exposure, and illustrative threshold crossing.

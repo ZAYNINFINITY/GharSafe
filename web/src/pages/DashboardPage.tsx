@@ -1,6 +1,8 @@
 import type { ThresholdBlock } from '../contract/branded.generated';
 import { Link } from 'react-router-dom';
-import { PageHeader } from '../components/layout/PageHeader';
+import { useState } from 'react';
+import { stories } from '../app/stories';
+import { LineChart, Line, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { DataState } from '../components/primitives/DataState';
 import { useResults } from '../data/ResultsContext';
 import { fmtNum } from '../components/results/format';
@@ -37,43 +39,43 @@ export function DashboardPage() {
       threshold: s.oil.threshold, timeUnit: s.oil.units.time, stateUnit: s.oil.units.state },
   ] : [];
 
-  return (
-    <div className="stack">
-      <PageHeader
-        eyebrow="GharSafe · MATLAB numerical engine"
-        title="Household simulations"
-        intro="Explore six MATLAB simulation cases and their illustrative threshold results."
-      />
-      <DataState state={state} />
-      {data && (
-        <div className="card card-pad method-strip">
-          <div>
-            <span className="kpi-label">Numerical methods</span>
-            <p>Euler · Heun (RK2) · RK4 · Bisection · Newton-Raphson · Trapezoidal · Simpson 1/3</p>
-          </div>
-          <div>
-            <span className="kpi-label">Export provenance</span>
-            <p className="mono small">{data.meta.generatedBy} · {data.meta.matlabVersion} · schema {data.meta.schemaVersion}</p>
-          </div>
+  const [index, select] = useState(0);
+  const [filter, setFilter] = useState('all');
+  const story = stories[index];
+  const series = s ? [s.water.submodels.volume.series, s.water.submodels.chlorine.series, s.medication.runs.normal.series, s.medication.runs.extraDose.series, s.co.series, s.oil.series] : [];
+  return <div className="overview">
+    <section aria-label="Household stories" className="feature">
+      <div className="feature-art" key={story.id}><img alt="" src={'/stories/'+story.id+'-poster.jpg'}/></div>
+      <div className="feature-content" aria-live="polite">
+        <span className="overline">{story.name} &nbsp; / &nbsp; 36 sec</span>
+        <h1>{story.title}</h1><p>{story.question}</p>
+        <div className="actions">
+          <Link className="watch" to={'/'+story.id} state={{film:true,voice:true}}><svg width="15" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 1v14l13-7Z" fill="currentColor"/></svg>Watch story</Link>
+          <Link to={'/'+story.id} state={{film:false}}>View results <span>→</span></Link>
         </div>
-      )}
-      <div className="grid-3">
-        {cards.map(({ route, name, model, threshold: t, timeUnit, stateUnit }) => (
-          <Link key={name} className="card card-pad run-link" to={route}>
-            <span className="case-name">{name}</span>
-            <span className="case-model mono">{model}</span>
-            <div className="kpi-value">
-              {t.firstRisk.time == null
-                ? t.firstRisk.status.replace(/_/g, ' ')
-                : <>{fmtNum(t.firstRisk.time)} {timeUnit}</>}
-            </div>
-            <div className="small muted">
-              {t.firstRisk.source === 'event' ? 'Dose event · ' : ''}Risk {t.direction} {fmtNum(t.threshold)} {stateUnit}
-            </div>
-            <strong>View curves &amp; numerical comparison →</strong>
-          </Link>
-        ))}
       </div>
-    </div>
-  );
+    </section>
+    <div className="story-strip" aria-label="Choose a story">{stories.map((item,i)=>
+      <button key={item.id} aria-pressed={index===i} onClick={()=>select(i)}>
+      <img alt="" src={'/stories/'+item.id+'-poster.jpg'}/><span><b>{item.name}</b><small>{item.title}</small></span></button>)}</div>
+    <DataState state={state}/>
+    {data && <section aria-label="MATLAB results">
+      <div className="section-line"><div><h2>Simulation results</h2><p>MATLAB export · {new Date(data.meta.generatedAt).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})}</p></div>
+      <select aria-label="Filter scenarios" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All scenarios</option>{stories.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
+      <div className="runs"><div className="run headings"><span>Simulation case</span><span>Exact curve</span><span>Reference level</span><span>First risk</span><span/></div>
+      {cards.map(({route,name,threshold:t,timeUnit,stateUnit},i)=>{
+        const group=stories.find(item=>route.startsWith('/'+item.id))!;
+        if(filter!=='all' && filter!==group.id)return null;
+        const samples=series[i].exact.map((value,j)=>({value,time:series[i].t[j]}));
+        if(i===3){const event=s?.medication.runs.extraDose.threshold.future.event;
+          if(event?.time!=null && event.after!=null){const j=samples.findIndex(row=>row.time===event.time&&row.value===event.before);
+          if(j!==-1)samples.splice(j+1,0,{time:event.time,value:event.after});}}
+        return <Link key={name} to={route} state={{film:false}} className={'run '+group.id}>
+         <span className="case-label"><i><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.75" fill="none" strokeLinecap="round" strokeLinejoin="round"><path d={group.icon}/></svg></i>{name}</span>
+         <span className="mini"><ResponsiveContainer width="100%" height={33}><LineChart data={samples} margin={{top:3,right:2,left:2,bottom:3}}><XAxis hide type="number" dataKey="time" domain={['dataMin','dataMax']}/><YAxis hide domain={['auto','auto']}/><Line isAnimationActive={false} dataKey="value" dot={false} stroke="currentColor" strokeWidth={2}/></LineChart></ResponsiveContainer></span>
+         <span className="ref">{t.direction} {fmtNum(t.threshold)} {stateUnit}</span>
+         <span className="risk">{t.firstRisk.status==='initial'?'At start':t.firstRisk.time==null?t.firstRisk.status.replace(/_/g,' '):fmtNum(t.firstRisk.time)+' '+timeUnit}{t.firstRisk.source==='event'?' · dose event':''}</span>
+         <span aria-hidden="true">↗</span></Link>
+      })}</div></section>}
+  </div>;
 }

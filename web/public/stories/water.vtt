@@ -1,17 +1,31 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:07.000 line:72%
-Before school, Amina fills her bottle. Her family relies on water stored beneath the courtyard.
+00:00:00.000 --> 00:00:02.800 line:76% size:93%
+Before school, Amina fills her bottle.
 
-00:00:07.000 --> 00:00:14.000 line:72%
-By afternoon, washing and cooking have drawn from the same tank. Its reserve is getting lower.
+00:00:02.800 --> 00:00:07.000 line:76% size:93%
+Her family relies on water stored beneath the courtyard.
 
-00:00:14.000 --> 00:00:21.000 line:72%
-But there is another change she cannot see: the chlorine left in the stored water slowly decays.
+00:00:07.000 --> 00:00:10.062 line:76% size:93%
+By afternoon, washing and cooking have drawn
 
-00:00:21.000 --> 00:00:28.000 line:72%
-GharSafe models the changing volume and chlorine separately, using the inflow, outflow and decay rate.
+00:00:10.062 --> 00:00:14.000 line:76% size:93%
+from the same tank. Its reserve is getting lower.
 
-00:00:28.000 --> 00:00:36.000 line:72%
-Now follow the MATLAB curves and see when each reaches its chosen illustrative reference level.
+00:00:14.000 --> 00:00:17.294 line:76% size:93%
+But there is another change she cannot see:
 
+00:00:17.294 --> 00:00:21.000 line:76% size:93%
+the chlorine left in the stored water slowly decays.
+
+00:00:21.000 --> 00:00:24.733 line:76% size:93%
+GharSafe models the changing volume and chlorine separately,
+
+00:00:24.733 --> 00:00:28.000 line:76% size:93%
+using the inflow, outflow and decay rate.
+
+00:00:28.000 --> 00:00:32.800 line:76% size:93%
+Now follow the MATLAB curves and see when each
+
+00:00:32.800 --> 00:00:36.000 line:76% size:93%
+reaches its chosen illustrative reference level.

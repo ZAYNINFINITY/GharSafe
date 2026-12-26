@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ScenarioFilm } from './ScenarioFilm';
-import { PageHeader } from '../layout/PageHeader';
+
 import { DataState } from '../primitives/DataState';
 import { DisclaimerNote } from '../primitives/DisclaimerNote';
 import { StatusBanner } from '../primitives/StatusBanner';
@@ -39,19 +39,19 @@ export function ScenarioTemplate({ cfg }: { cfg: ScenarioConfig }) {
   const scenario = ready ? ready.scenarios[cfg.id] : null;
 
   return (
-    <div>
-      <PageHeader eyebrow="Numerical simulation" title={cfg.title} intro={cfg.intro} />
+    <div className="case-page">
+      <h1>{cfg.title}</h1>
 
       <div className="stack">
         <DataState state={state} />
-        <ScenarioFilm key={cfg.id} id={cfg.id} />
+        <ScenarioFilm key={cfg.id} id={cfg.id} onResults={()=>setTab('results')} />
         <div className="view-tabs" aria-label="Scenario view">
-          {([['results', 'Simulation results'], ['model', 'Model & methods'], ['notes', 'Assumptions & limitations']] as const).map(([key, label]) => (
+          {([['results', 'Results'], ['model', 'Model & methods'], ['notes', 'Notes']] as const).map(([key, label]) => (
             <button type="button" key={key} aria-pressed={tab === key} className={tab === key ? 'selected' : ''} onClick={() => setTab(key)}>{label}</button>
           ))}
         </div>
 
-        {tab === 'model' && <Section title="Model and numerical method" subtitle="Governing equation, household context and the MATLAB algorithms applied to it.">
+        {tab === 'model' && <Section title="Model and numerical method">
           <div className="grid-2">
             <div className="card card-pad">
               <h3>Model</h3>
@@ -66,17 +66,17 @@ export function ScenarioTemplate({ cfg }: { cfg: ScenarioConfig }) {
           </div>
         </Section>}
 
-        {tab === 'results' && <Section title="MATLAB results" subtitle="Read-only presentation of validated MATLAB-generated values, curves and error comparisons.">
+        {tab === 'results' && <div className="results-pane">
           {!ready ? (
             <div className="card card-pad">
               <StatusBanner tone="warn" title="Results unavailable">
-                Charts and tables will appear here when a genuine MATLAB-generated <code>results.json</code> is provided. The web app will not compute or invent values.
+                Run a scenario in MATLAB to export the results.
               </StatusBanner>
             </div>
           ) : (
             <ScenarioResults id={cfg.id} data={ready} />
           )}
-        </Section>}
+        </div>}
 
         {tab === 'notes' && <Section title="Interpretation, assumptions and limitations">
           <div className="card card-pad">
