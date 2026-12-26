@@ -1,8 +1,5 @@
 function out = coOilScenario(p, h)
-%COOILSCENARIO Contract-shaped CO or Cooking Oil integration scenario.
-%
-%   out = coOilScenario(p, h)
-%   p comes from pCO or pOil.
+% CO or cooking oil scenario: solvers, integration and threshold. p comes from pCO or pOil.
 
 q = readCoOilParams(p);
 tspan = [0 q.tEnd];

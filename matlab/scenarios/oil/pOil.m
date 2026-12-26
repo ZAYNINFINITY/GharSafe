@@ -1,9 +1,6 @@
 function p = pOil()
-%POIL Parameters for Cooking Oil Quality Degradation (basic module).
-%   Uses simplified quality-remaining model: dQ/dt = -k*Q (S = 0).
-%
-% These are clearly marked semester-project illustrative values. They do not
-% represent a laboratory oil-quality test or a universal replacement limit.
+% Parameters for cooking oil quality: dQ/dt = -k*Q. Illustrative values only.
+
 p = struct();
 p.name      = 'Cooking Oil Quality Degradation';
 p.symbol    = 'Q';
@@ -13,7 +10,7 @@ p.X0        = 1.0;
 p.S         = 0;
 p.k         = 0.015;
 p.threshold = 0.5;
-p.direction = 'below';         % unsafe/discard when Q < threshold
+p.direction = 'below';
 p.tEnd      = 60;
 p.dtDefault = 1.5;
 p.notes     = { ...

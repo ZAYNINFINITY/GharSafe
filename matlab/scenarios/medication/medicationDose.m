@@ -1,27 +1,13 @@
-function run = medicationDose(p, h)
-%MEDICATIONDOSE  Medication bolus/elimination run (normal or one extra dose).
-%
-%   run = medicationDose(p, h)
-%
-%   Model (contract): dC/dt = -k*C, C(t) = C0*exp(-k*(t-t0)) on each segment.
-%   Extra dose is an instantaneous bolus jump: deltaC = doseMg / Vd.
-%
-%   INPUTS (struct p, all finite real scalars unless noted)
-%     C0, k, Vd, threshold, t0, t1
-%     direction        optional: 'below' (default) or 'above'
-%     doseMg           optional amount for initial dose record (default 0)
-%     extraDoseTime    optional scalar; if present, adds one extra dose event
-%     extraDoseMg      optional scalar amount for extra dose (required if time given)
-%
-%   OUTPUT struct (matches schema medicationRun fields)
-%     doses, series, segments, errors, threshold, assumptions, limitations, interpretation
+function out = medicationDose(p, h)
+% Medication model: dC/dt = -k*C, with one optional extra dose (a jump of Dose/Vd).
+% p needs C0, k, Vd, threshold, t0, t1. Optional: direction, doseMg, extraDoseTime, extraDoseMg.
 
 q = readMedicationParams(p);
 if ~isnumeric(h) || ~isreal(h) || ~isscalar(h) || ~isfinite(h) || h <= 0
     error('GharSafe:invalidStep','Medication step must be a positive finite real scalar.');
 end
 
-% Build dose list (initial dose record + optional extra dose)
+% dose list
 doses = emptyDoses();
 if q.doseMg > 0
     d0 = struct('time', q.t0, 'amountMg', q.doseMg, 'deltaC', q.doseMg / q.Vd, ...
@@ -35,7 +21,7 @@ if hasExtra
     doses = [doses; d1];
 end
 
-% Build segment boundaries
+% segment boundaries
 boundaries = [q.t0 q.t1];
 if hasExtra
     boundaries = [q.t0 q.extraDoseTime q.t1];
@@ -45,7 +31,7 @@ if numel(boundaries) < 2
     error('GharSafe:invalidParameter', 'Medication simulation window is invalid.');
 end
 
-% Simulate each segment
+% solve each segment
 allT = [];
 allEuler = [];
 allHeun = [];
@@ -63,9 +49,9 @@ for i = 1:(numel(boundaries) - 1)
 
     segLen = segT1 - segT0;
     nSeg = max(1, round(segLen / h));
-    hSeg = segLen / nSeg; % contract: hSeg = segLen/nSeg
+    hSeg = segLen / nSeg;
 
-    % Apply extra dose jump at the start of the segment that begins at event time
+    % extra dose jump
     if hasExtra && abs(segT0 - q.extraDoseTime) < 1e-12
         Cstart = Cstart + (q.extraDoseMg / q.Vd);
     end
@@ -85,7 +71,7 @@ for i = 1:(numel(boundaries) - 1)
     if isempty(allT)
         allT = tE; allEuler = xE; allHeun = xH; allRk4 = xR; allExact = xExact;
     else
-        % avoid duplicate boundary point
+        % skip the repeated boundary point
         allT = [allT; tE(2:end)]; %#ok<AGROW>
         allEuler = [allEuler; xE(2:end)]; %#ok<AGROW>
         allHeun = [allHeun; xH(2:end)]; %#ok<AGROW>
@@ -102,7 +88,7 @@ errors = struct( ...
     'heun',  errorSummary(allHeun, allExact), ...
     'rk4',   errorSummary(allRk4, allExact));
 
-% Threshold block using exact piecewise concentration.
+% threshold block
 hEff = (q.t1 - q.t0) / max(1, numel(allT) - 1);
 if isfield(p, 'hEffForThreshold')
     hEff = p.hEffForThreshold;
@@ -116,44 +102,41 @@ end
 th = resolveThreshold(fCross, dfCross, q.t0, q.t1, hEff, q.threshold, q.direction, ...
     q.C0, eventBreaks);
 
-% Add event crossing info when an extra dose exists.
+% extra dose crossing
 if hasExtra
     beforeC = exactFirstOrder(q.extraDoseTime - q.t0, 0, q.k, q.C0);
     afterC = beforeC + (q.extraDoseMg / q.Vd);
     ev = makeEventCrossing(q, beforeC, afterC);
     th.future.event = ev;
-    % firstRisk precedence includes event (contract 5.5)
     if ~th.initial.risk
         contIsRisk = strcmp(th.future.continuous.status, 'found') && ...
             isRiskDirection(th.future.continuous.crossingDir, q.direction);
         eventIsRisk = strcmp(ev.status, 'event_crossing') && ...
             isRiskDirection(ev.crossingDir, q.direction);
         if contIsRisk && eventIsRisk
-            % earliest risk-direction crossing
             if ev.time < th.firstRisk.time || strcmp(th.firstRisk.status, 'no_crossing')
                 th.firstRisk = struct('status', 'event_crossing', 'time', ev.time, 'source', 'event');
             end
         elseif ~contIsRisk && eventIsRisk
             th.firstRisk = struct('status', 'event_crossing', 'time', ev.time, 'source', 'event');
         end
-        % If continuous risk was already selected by resolveThreshold, keep it.
     end
 end
 
-run = struct();
-run.doses = doses;
-run.series = series;
-run.segments = segments;
-run.errors = errors;
-run.threshold = th;
-run.assumptions = { ...
+out = struct();
+out.doses = doses;
+out.series = series;
+out.segments = segments;
+out.errors = errors;
+out.threshold = th;
+out.assumptions = { ...
     'Illustrative educational model only (not clinical).', ...
     'One-compartment bolus elimination: dC/dt = -k*C.', ...
     'Extra dose is an instantaneous concentration jump: DeltaC = doseMg / Vd.'};
-run.limitations = { ...
+out.limitations = { ...
     'No absorption/distribution compartments and no clinical dosing advice.', ...
     'Parameters are caller-supplied illustrative values.'};
-run.interpretation = '';
+out.interpretation = '';
 end
 
 function q = readMedicationParams(p)
@@ -214,7 +197,7 @@ end
 end
 
 function C = medicationExactAt(t, q)
-% Exact concentration at time t for normal or one-extra-dose case.
+% Exact concentration at time t.
 if isfield(q, 'extraDoseTime') && t >= q.extraDoseTime
     base = q.C0 * exp(-q.k * (t - q.t0));
     extra = (q.extraDoseMg / q.Vd) * exp(-q.k * (t - q.extraDoseTime));
@@ -225,14 +208,13 @@ end
 end
 
 function d = medicationDerivativeAt(t, q)
-% Derivative of concentration (for Newton on threshold function).
-% d/dt (C(t) - threshold) = dC/dt = -k*C(t).
+% dC/dt = -k*C(t), used by Newton.
 C = medicationExactAt(t, q);
 d = -q.k * C;
 end
 
 function ev = makeEventCrossing(q, beforeC, afterC)
-% Build event crossing record for one bolus jump.
+% Checks if the dose jump crosses the threshold.
 ev = struct('status', 'no_crossing', 'time', [], 'doseIndex', 0, ...
     'mergedCount', 1, 'before', beforeC, 'after', afterC, ...
     'deltaC', q.extraDoseMg / q.Vd, 'crossingDir', []);

@@ -1,9 +1,6 @@
 function p = pCO()
-%PCO Parameters for Indoor CO Accumulation (basic module).
-%   Returns a struct for the model dX/dt = S - kX.
-%
-% These are clearly marked semester-project illustrative values, not real
-% alarm, exposure, or safety limits. No physical source is claimed.
+% Parameters for indoor CO: dX/dt = S - k*X. Illustrative values only.
+
 p = struct();
 p.name      = 'Indoor CO Accumulation';
 p.symbol    = 'CO';
@@ -13,7 +10,7 @@ p.X0        = 0;
 p.S         = 8;
 p.k         = 0.02;
 p.threshold = 35;
-p.direction = 'above';         % unsafe when CO > threshold
+p.direction = 'above';
 p.tEnd      = 120;
 p.dtDefault = 2;
 p.notes     = { ...
